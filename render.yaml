@@ -1,0 +1,10 @@
+﻿services:
+  - type: web
+    name: govmesh-demo
+    env: docker
+    plan: free
+    autoDeploy: true
+    healthCheckPath: /api/health
+    envVars:
+      - key: PORT
+        value: 8090

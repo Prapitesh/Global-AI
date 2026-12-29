@@ -1,0 +1,9 @@
+﻿target
+.git
+.idea
+.vscode
+*.log
+*.zip
+real-evidence-*.json
+evidence-*.json
+_tmp_patch.py
