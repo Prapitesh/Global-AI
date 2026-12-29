@@ -1,10 +1,38 @@
-﻿services:
+databases:
+  - name: govmesh-ai-db
+    databaseName: govmesh_ai_db
+    user: govmesh_ai_db_user
+    plan: free
+    region: singapore
+
+services:
   - type: web
-    name: govmesh-demo
+    name: govmesh-ai-backend
     env: docker
     plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
     autoDeploy: true
     healthCheckPath: /api/health
     envVars:
-      - key: PORT
-        value: 8090
+      - key: DB_URL
+        fromDatabase:
+          name: govmesh-ai-db
+          property: connectionString
+      - key: DB_USER
+        fromDatabase:
+          name: govmesh-ai-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: govmesh-ai-db
+          property: password
+      - key: GOVMESH_BIND_ADDRESS
+        value: 0.0.0.0
+      - key: GOVMESH_API_TOKEN
+        sync: false
+      - key: ENABLE_CLOUD_MODELS
+        value: "false"
+      - key: ENABLE_DOCKER_VERIFY
+        value: "false"
