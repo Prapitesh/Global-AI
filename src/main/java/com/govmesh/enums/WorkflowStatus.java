@@ -1,0 +1,2 @@
+package com.govmesh.enums;
+public enum WorkflowStatus { RECEIVED, ROUTED, RUNNING, VERIFYING, RECOVERING, COMPLETED, FAILED, PARTIAL, CANCELLED, INTERRUPTED }

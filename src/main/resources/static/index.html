@@ -1,0 +1,225 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GovMesh Control Room</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">GM</div>
+      <div><strong>GovMesh</strong><span>AI Control Plane</span></div>
+    </div>
+    <nav>
+      <button class="nav-item active" data-view="console"><span>01</span>Console</button>
+      <button class="nav-item" data-view="models"><span>02</span>Models</button>
+      <button class="nav-item" data-view="benchmarks"><span>03</span>Benchmarks</button>
+    </nav>
+    <div class="sidebar-status">
+      <span class="status-dot"></span>
+      <div><small>System</small><strong id="systemStatus">Connecting</strong></div>
+    </div>
+  </aside>
+
+  <main>
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">CONTROL ROOM / LIVE DEMONSTRATION</p>
+        <h1>Adaptive model orchestration</h1>
+      </div>
+      <div class="top-actions">
+        <span class="mode-pill" id="modePill">DEMO</span>
+        <details class="auth-menu">
+          <summary>API access</summary>
+          <div>
+            <label for="apiToken">Bearer token</label>
+            <input id="apiToken" type="password" placeholder="Optional for demo">
+          </div>
+        </details>
+      </div>
+    </header>
+
+    <section class="view active" id="consoleView">
+      <div class="hero-grid">
+        <article class="panel submit-panel">
+          <div class="panel-heading">
+            <div><p class="section-label">NEW WORKFLOW</p><h2>Submit a task</h2></div>
+            <span class="live-tag">ASYNC SUBMIT</span>
+          </div>
+
+          <div class="preset-row" aria-label="Demo presets">
+            <button class="preset" data-preset="normal">Normal pass</button>
+            <button class="preset" data-preset="recovery">Bounded recovery</button>
+            <button class="preset" data-preset="budget">Budget guard</button>
+            <button class="preset" data-preset="offline">Offline routing</button>
+          </div>
+
+          <form id="workflowForm">
+            <label>Task contract
+              <select id="taskType">
+                <option value="JAVA_SECOND_LARGEST">JAVA_SECOND_LARGEST</option>
+                <option value="JAVA_PALINDROME">JAVA_PALINDROME</option>
+                <option value="JAVA_ARRAY_SUM">JAVA_ARRAY_SUM</option>
+                <option value="JAVA_BALANCED_DELIMITERS">JAVA_BALANCED_DELIMITERS</option>
+                <option value="JAVA_ROTATE_RIGHT">JAVA_ROTATE_RIGHT</option>
+                <option value="JAVA_RUN_LENGTH_ENCODE">JAVA_RUN_LENGTH_ENCODE</option>
+              </select>
+            </label>
+            <label>Prompt
+              <textarea id="prompt" maxlength="2000" rows="3">Find the second-largest distinct integer. Handle duplicates, negatives, and Integer.MIN_VALUE.</textarea>
+            </label>
+            <div class="form-grid">
+              <label>Preference
+                <select id="preference">
+                  <option>QUALITY</option><option>SPEED</option><option value="ECONOMY">ECONOMY (neutral unless priced)</option>
+                </select>
+              </label>
+              <label>Privacy
+                <select id="privacyMode">
+                  <option>ANY</option><option>OFFLINE</option>
+                </select>
+              </label>
+              <label>Difficulty
+                <select id="difficulty"><option>EASY</option><option>MEDIUM</option></select>
+              </label>
+              <label>Recovery orchestration
+                <select id="orchestrationMode">
+                  <option value="SINGLE_MODEL">Single-model retry</option>
+                  <option value="REVIEW_ON_FAILURE">Reviewer agent on failure</option>
+                </select>
+              </label>
+              <label>Token budget
+                <input id="maxTokens" type="number" min="1" max="100000" value="5000">
+              </label>
+              <label>Attempts
+                <input id="maxAttempts" type="number" min="1" max="3" value="2">
+              </label>
+              <label>Timeout (ms)
+                <input id="timeoutMs" type="number" min="1000" max="120000" value="20000">
+              </label>
+            </div>
+            <button class="primary-button" id="submitButton" type="submit">
+              <span>Execute workflow</span><b>â†’</b>
+            </button>
+          </form>
+        </article>
+
+        <article class="panel evidence-panel">
+          <div class="panel-heading">
+            <div><p class="section-label">WORKFLOW EVIDENCE</p><h2 id="workflowTitle">No workflow selected</h2></div>
+            <div class="panel-actions">
+              <button class="copy-button" id="exportEvidence" disabled>Export JSON</button>
+              <button class="icon-button" id="cancelButton" disabled>Cancel</button>
+            </div>
+          </div>
+          <div class="metric-grid">
+            <div><span>Status</span><strong id="statusMetric">â€”</strong></div>
+            <div><span>Consumed</span><strong id="tokensMetric">â€”</strong></div>
+            <div><span>Attempts</span><strong id="attemptsMetric">â€”</strong></div>
+            <div><span>Evidence</span><strong id="evidenceMetric">â€”</strong></div>
+          </div>
+          <div class="timeline" id="timeline">
+            <div class="empty-state">Submit a workflow to inspect its lifecycle.</div>
+          </div>
+        </article>
+      </div>
+
+      <div class="lower-grid">
+        <article class="panel">
+          <div class="panel-heading">
+            <div><p class="section-label">CANDIDATE ARTIFACT</p><h2>Generated source</h2></div>
+            <button class="copy-button" id="copyButton" disabled>Copy</button>
+          </div>
+          <pre class="code-view" id="codeView"><code>No candidate generated.</code></pre>
+        </article>
+        <article class="panel">
+          <div class="panel-heading">
+            <div><p class="section-label">INTEGRITY &amp; VERIFICATION</p><h2>Independent evidence</h2></div>
+          </div>
+          <dl class="evidence-list" id="evidenceList">
+            <div><dt>Outcome</dt><dd>â€”</dd></div>
+            <div><dt>SHA-256</dt><dd>â€”</dd></div>
+            <div><dt>Token usage</dt><dd>â€”</dd></div>
+          </dl>
+          <div class="agent-calls" id="agentCalls"></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="view" id="modelsView">
+      <div class="panel">
+        <div class="panel-heading">
+          <div><p class="section-label">MODEL REGISTRY</p><h2>Eligible providers</h2></div>
+          <button class="copy-button" id="refreshModels">Refresh</button>
+        </div>
+        <div class="model-grid" id="modelGrid"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-heading">
+          <div><p class="section-label">MEASURED PROFILES</p><h2>Observed performance</h2></div>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>Model</th><th>Difficulty</th><th>Calls</th><th>Completed</th><th>Samples</th><th>Passed</th><th>Avg success ms</th><th>Confidence / evidence</th></tr></thead><tbody id="profileRows"></tbody></table></div>
+      </div>
+    </section>
+
+    <section class="view" id="benchmarksView">
+      <div class="panel">
+        <div class="panel-heading">
+          <div><p class="section-label">CONTROLLED COMPARISON</p><h2>Local model benchmark</h2></div>
+          <div class="benchmark-actions">
+            <label>Task contract
+              <select id="benchmarkTaskType">
+                <option value="JAVA_SECOND_LARGEST">Second largest</option>
+                <option value="JAVA_PALINDROME">Palindrome</option>
+                <option value="JAVA_ARRAY_SUM">Array sum</option>
+                <option value="JAVA_BALANCED_DELIMITERS">Balanced delimiters</option>
+                <option value="JAVA_ROTATE_RIGHT">Rotate right</option>
+                <option value="JAVA_RUN_LENGTH_ENCODE">Run-length encode</option>
+              </select>
+            </label>
+            <label>Workflow mode
+              <select id="benchmarkMode"><option value="SINGLE_MODEL">Single-model baseline</option><option value="REVIEW_ON_FAILURE">Reviewer on failure</option></select>
+            </label>
+            <button class="primary-button compact" id="runBenchmark">Run two-model test</button>
+            <button class="secondary-button compact" id="runStrategyComparison" type="button">Run 4-strategy comparison</button>
+            <button class="secondary-button compact" id="exportComparison" type="button">Export comparison JSON</button>
+          </div>
+        </div>
+                <p class="muted-line" id="benchmarkNotice">Run a controlled comparison to expose latency, token, and reviewer-call overhead. This is not a general quality leaderboard.</p>
+        <p class="muted-line small-note" id="benchmarkManifest">Manifest: fixed task contract, same prompt/caps/timeout per run, order alternated, small sample only. Use evaluation-results/*.json for held-out evidence.</p>
+        <div class="benchmark-grid" id="benchmarkGrid">
+          <div class="empty-state">Run a one-round comparison to inspect outcomes and reviewer-call overhead. Fixture mode is simulated, not model-quality evidence.</div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-heading">
+          <div><p class="section-label">RUNNER &amp; EVIDENCE</p><h2>Diagnostics and evidence boundaries</h2></div>
+          <button class="secondary-button" id="refreshDiagnostics" type="button">Refresh diagnostics</button>
+        </div>
+        <div class="diagnostics-grid" id="diagnosticsGrid">
+          <div class="empty-state">Loading runner diagnostics...</div>
+        </div>
+        <p class="muted-line small-note">Evidence is separated by type: <strong>simulated fixture</strong> (demo flow only), <strong>real provider/verifier</strong> (live runs), and <strong>calibration/profile observations</strong> (routing priors, may be sparse/cold-start). No claim of general model quality.</p>
+      </div>
+      <div class="panel">
+        <div class="panel-heading">
+          <div><p class="section-label">ARCHITECTURE</p><h2>Control-plane view</h2></div>
+        </div>
+        <div class="architecture-grid">
+          <article class="arch-card"><h3>Control plane</h3><p>API + scheduler accepts tasks, enforces idempotency/budgets, and persists workflow state in Postgres/H2.</p></article>
+          <article class="arch-card"><h3>Router / policy</h3><p>Deterministic weighted score (quality/speed/economy/reliability) with cold-start markers and offline/model eligibility gates.</p></article>
+          <article class="arch-card"><h3>Provider adapters</h3><p>Ollama/OpenAI/Gemini adapters behind a common gateway. Cloud is opt-in; local models are default.</p></article>
+          <article class="arch-card"><h3>Isolated verifier</h3><p>Docker runner executes fixed Java contracts with network disabled, resource limits, read-only FS, and captured logs.</p></article>
+          <article class="arch-card"><h3>Bounded recovery</h3><p>On failure, optional reviewer model suggests fixes; verifier remains the only pass/fail authority. Retries are capped.</p></article>
+          <article class="arch-card"><h3>Audit / evidence store</h3><p>Attempts, verification, hashes, budget ledger, agent calls, and ordered events exported as JSON evidence.</p></article>
+        </div>
+      </div>
+</section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
+
