@@ -16,10 +16,18 @@ services:
     autoDeploy: true
     healthCheckPath: /api/health
     envVars:
-      - key: DB_URL
+      - key: DB_HOST
         fromDatabase:
           name: govmesh-ai-db
-          property: connectionString
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: govmesh-ai-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: govmesh-ai-db
+          property: database
       - key: DB_USER
         fromDatabase:
           name: govmesh-ai-db
@@ -31,7 +39,7 @@ services:
       - key: GOVMESH_BIND_ADDRESS
         value: 0.0.0.0
       - key: GOVMESH_API_TOKEN
-        sync: false
+        generateValue: true
       - key: ENABLE_CLOUD_MODELS
         value: "false"
       - key: ENABLE_DOCKER_VERIFY

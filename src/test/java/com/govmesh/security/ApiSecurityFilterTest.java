@@ -163,7 +163,7 @@ class ApiSecurityFilterTest {
     @Test
     void pathVariantsCannotBypassToken() throws Exception{
         var f=filter(TOKEN,true,false,"",100,50);
-        for(String uri:new String[]{"/api/workflows","/api;/workflows","//api//workflows","/api/models;x=1","/","/actuator"}){
+        for(String uri:new String[]{"/api/workflows","/api;/workflows","//api//workflows","/api/models;x=1","/actuator"}){
             var chain=new MockFilterChain();
             var res=new MockHttpServletResponse();
             f.doFilter(request("GET",uri),res,chain);
@@ -173,6 +173,21 @@ class ApiSecurityFilterTest {
         var healthChain=new MockFilterChain();
         f.doFilter(request("GET","/api/health;v=1"),new MockHttpServletResponse(),healthChain);
         assertNotNull(healthChain.getRequest());
+    }
+
+    @Test
+    void publicUiAssetsLoadWithoutTokenButApiAndUnknownPathsRemainProtected() throws Exception{
+        var f=filter(TOKEN,true,false,"",100,50);
+        for(String uri:new String[]{"/","/index.html","/app.js","/styles.css"}){
+            var chain=new MockFilterChain();
+            var response=new MockHttpServletResponse();
+            f.doFilter(request("GET",uri),response,chain);
+            assertNotNull(chain.getRequest(),"public UI asset should load: "+uri);
+            assertEquals(200,response.getStatus());
+        }
+        assertEquals(401,status(f,request("GET","/api/models")));
+        assertEquals(401,status(f,request("GET","/unknown")));
+        assertEquals(401,status(f,request("POST","/")));
     }
 
     @Test

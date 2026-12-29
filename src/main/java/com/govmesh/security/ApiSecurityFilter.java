@@ -31,6 +31,7 @@ public class ApiSecurityFilter extends OncePerRequestFilter {
     public static final String PRINCIPAL_ATTRIBUTE="govmesh.authenticatedPrincipal";
     public static final String ROLE_ATTRIBUTE="govmesh.authenticatedRole";
     private static final Set<String> HEALTH_PATHS=Set.of("/api/health","/api/health/ready");
+    private static final Set<String> PUBLIC_ASSET_PATHS=Set.of("/","/index.html","/app.js","/styles.css");
     private static final String CSP="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
     private static final Logger audit=LoggerFactory.getLogger("com.govmesh.security.audit");
 
@@ -72,6 +73,7 @@ public class ApiSecurityFilter extends OncePerRequestFilter {
         applySecurityHeaders(res);
         String path=canonicalPath(req);
         boolean health=HEALTH_PATHS.contains(path);
+        boolean publicAsset=isPublicAsset(path,req.getMethod());
 
         if(!authenticationRequired&&!isLoopback(req.getRemoteAddr())){
             reject(req,res,403,"Remote access requires bearer token authentication");return;
@@ -80,7 +82,7 @@ public class ApiSecurityFilter extends OncePerRequestFilter {
             reject(req,res,403,"Non-loopback Host requires bearer token authentication");return;
         }
         Credential principal=null;
-        if(!health&&authenticationRequired){
+        if(!health&&!publicAsset&&authenticationRequired){
             principal=authenticate(req.getHeader("Authorization"));
             if(principal==null){
                 res.setHeader("WWW-Authenticate","Bearer");
@@ -89,7 +91,7 @@ public class ApiSecurityFilter extends OncePerRequestFilter {
             if(isMutation(req.getMethod())&&principal.role()==Role.VIEWER){
                 reject(req,res,403,"Insufficient role");return;
             }
-        }else if(!health){
+        }else if(!health&&!publicAsset){
             principal=new Credential("legacy",Role.ADMIN,null);
         }
         if(principal!=null){
@@ -101,7 +103,7 @@ public class ApiSecurityFilter extends OncePerRequestFilter {
         if(!originAllowed(req)){
             reject(req,res,403,"Cross-origin request blocked");return;
         }
-        if(!health){
+        if(!health&&!publicAsset){
             boolean mutation=isMutation(req.getMethod());
             var decision=rateLimiter.check(String.valueOf(req.getRemoteAddr()),mutation,System.currentTimeMillis());
             if(!decision.allowed()){
@@ -208,6 +210,10 @@ public class ApiSecurityFilter extends OncePerRequestFilter {
         int semi=contentType.indexOf(';');
         String type=(semi<0?contentType:contentType.substring(0,semi)).trim().toLowerCase(Locale.ROOT);
         return "application/json".equals(type)||(type.startsWith("application/")&&type.endsWith("+json"));
+    }
+
+    private static boolean isPublicAsset(String path,String method){
+        return ("GET".equals(method)||"HEAD".equals(method))&&PUBLIC_ASSET_PATHS.contains(path);
     }
 
     /** Collapses duplicate slashes and strips matrix parameters so path tricks cannot skip the guard. */

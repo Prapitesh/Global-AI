@@ -28,6 +28,10 @@ class BearerTokenIntegrationTest {
         mvc.perform(get("/api/models").header("Authorization","Bearer "+TOKEN))
            .andExpect(status().isOk());
         mvc.perform(get("/api/health")).andExpect(status().isOk());
+        mvc.perform(get("/")).andExpect(status().isOk());
+        mvc.perform(get("/index.html")).andExpect(status().isOk());
+        mvc.perform(get("/app.js")).andExpect(status().isOk());
+        mvc.perform(get("/styles.css")).andExpect(status().isOk());
         mvc.perform(get("/api/does-not-exist")).andExpect(status().isUnauthorized());
     }
 }
