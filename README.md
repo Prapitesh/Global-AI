@@ -1,4 +1,23 @@
 ﻿# GovMesh AI backend (Spring Boot 3.5.7, Java 21)
+
+**Deterministic AI control plane with bounded recovery.** GovMesh routes coding tasks to eligible models, verifies candidates in an isolated Docker runner, and exports auditable evidence (manifest, traces, hashes, diagnostics, verification outcomes).
+
+## Why it stands out
+- **Real agentic control plane:** durable queue + policy routing + tool-augmented Docker verification + bounded reviewer recovery + auditable state.
+- **Measured, not claimed:** 4-strategy comparison (fixed A/B, adaptive router, adaptive router + bounded recovery) with JSON evidence exports.
+- **Guardrails by design:** offline/privacy gates, token budgets, timeouts, idempotency, rate limits/auth, isolated `--network none` verifier.
+- **Honest evidence:** simulated fixture vs real provider/verifier vs calibration/profile observations are labeled separately.
+
+## Evidence (included)
+- `real-evidence-workflow.json` — real non-fixture local run (Ollama + Docker verifier, PASS).
+- `real-evidence-strategy.json` — real 4-strategy comparison (small sample).
+- `real-evidence-6tasks.json` — real 6-contract baseline vs recovery run (generated when evaluation completes).
+- `evidence-controlled-recovery.json` — simulated controlled recovery (labeled).
+- `evidence-budget-guard.json` — budget guard negative test (labeled).
+- `evidence-postgres-migration.json` — V1–V7 applied on postgres:17.
+- `evidence-environment.json` — environment/model/image provenance.
+- `docs/DEVPOST_SUBMISSION.md` — submission draft.
+
 ## Hackathon control room
 - Start the demo and open the browser dashboard with `.\demo.ps1` (Windows/PowerShell).
 - The dashboard is served directly by Spring Boot at `http://localhost:8090/`; no Node.js build or external UI service is required.
