@@ -39,6 +39,11 @@ function escapeHtml(value) {
   })[char]);
 }
 
+function formatCost(value) {
+  if (value == null || value === "" || Number.isNaN(Number(value))) return "unknown";
+  return `$${Number(value).toFixed(4)}`;
+}
+
 function statusClass(status) {
   return ["COMPLETED", "PASS"].includes(status) ? "good" : ["FAILED", "PARTIAL", "VERIFIER_ERROR"].includes(status) ? "bad" : "active";
 }
@@ -390,7 +395,7 @@ async function runStrategyComparison() {
     grid.innerHTML = comparison.summary.map((row) => `
       <article class="benchmark-card">
         <h3>${escapeHtml(row.modelId)}</h3>
-        <div class="benchmark-stat"><span>Strategy/model</span><strong>${escapeHtml(row.modelId === "adaptive-router" ? "ADAPTIVE ROUTER" : "FIXED MODEL")}</strong></div>
+        <div class="benchmark-stat"><span>Strategy/model</span><strong>${escapeHtml(String(row.modelId).startsWith("adaptive-router") ? "ADAPTIVE ROUTER" : "FIXED MODEL")}</strong></div>
         <div class="benchmark-stat"><span>First-attempt pass</span><strong>${row.firstAttemptPasses ?? row.passed}</strong></div>
         <div class="benchmark-stat"><span>Final pass</span><strong>${row.finalPasses ?? row.passed}</strong></div>
         <div class="benchmark-stat"><span>Failed / Inconclusive</span><strong>${row.failed} / ${row.inconclusive}</strong></div>
