@@ -53,3 +53,17 @@ GovMesh accepts a structured coding task, selects a model using a deterministic 
 - SWE-bench (MIT) — fixed tasks/tests/explicit outcomes evaluation practice.
 
 GovMesh is an independent MVP. It does not claim RouteLLM/Reflexion/SWE-bench results, MIT affiliation, or prior Devpost winner status.
+
+## Evidence artifacts (this package)
+- eal-evidence-workflow.json — real non-fixture local run (Ollama + Docker verifier, PASS).
+- eal-evidence-strategy.json — real 4-strategy comparison (fixed A/B + adaptive router + adaptive router + bounded recovery), small sample.
+- evidence-controlled-recovery.json — **simulated/fixture** controlled recovery demo (first attempt fails, reviewer called, next verified attempt passes). Labeled as control-flow demo, not model-quality evidence.
+- evidence-budget-guard.json — **negative guard test** (insufficient budget stops before provider call). Not a model failure.
+- evidence-postgres-migration.json — PostgreSQL migration evidence (V1-V7 applied on postgres:17 clean schema).
+- evidence-environment.json — environment/model/image provenance.
+
+## Limits (be explicit)
+- Small sample sizes; not a general coding-quality benchmark.
+- Holdout/generalization claims require independent tasks outside these project-authored contracts.
+- Real provider cost savings are not claimed without dated pricing inputs and measured usage.
+- PostgreSQL/JDBC integration test should also be run in CI with a configured test DB; this package includes direct Postgres migration evidence.

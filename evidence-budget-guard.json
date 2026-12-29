@@ -1,0 +1,70 @@
+﻿{
+    "exported_at":  "2026-12-29T20:27:31.2535069+05:30",
+    "evidence_type":  "BUDGET_GUARD_TEST",
+    "purpose":  "Negative guard test: insufficient token budget should stop workflow before provider call. Not a model-quality failure.",
+    "diagnostics":  {
+                        "fixtureMode":  true,
+                        "dockerEnabled":  true,
+                        "dockerCommand":  "docker",
+                        "javaImage":  "eclipse-temurin:21-jdk",
+                        "dockerAvailable":  true,
+                        "javaImagePresent":  true,
+                        "networkIsolation":  true,
+                        "executionLimits":  "network=none, memory=256m, cpus=1, pids=64, nofile=256, read-only rootfs, no-new-privileges, cap-drop=ALL, tmpfs /tmp 32m, timeout\u003c=20s",
+                        "notes":  {
+                                      "verifier":  "Fixed-contract Java verifier; not proof of arbitrary-code safety.",
+                                      "evidence":  "Separate simulated fixture evidence from real provider/verifier evidence.",
+                                      "mode":  "Fixture mode uses simulated outcomes; do not treat as model-quality evidence."
+                                  }
+                    },
+    "workflow":  {
+                     "id":  "c0e2f84a-3c86-4038-8c39-23593807822f",
+                     "idem_key":  "budget-guard-demo-001",
+                     "status":  "PARTIAL",
+                     "created_at":  "2026-12-29T14:57:28.951+00:00",
+                     "cancelled":  false,
+                     "result_text":  "Insufficient token budget before provider call",
+                     "budget":  {
+                                    "workflow_id":  "c0e2f84a-3c86-4038-8c39-23593807822f",
+                                    "max_tokens":  100,
+                                    "reserved":  0,
+                                    "consumed":  0
+                                },
+                     "attempts":  [
+
+                                  ],
+                     "verification":  [
+
+                                      ],
+                     "agent_calls":  [
+
+                                     ],
+                     "simulated":  true
+                 },
+    "trace":  {
+                  "value":  [
+                                {
+                                    "id":  17,
+                                    "workflow_id":  "c0e2f84a-3c86-4038-8c39-23593807822f",
+                                    "event_type":  "RECEIVED",
+                                    "details":  "SIMULATED demo contract; orchestrationMode=SINGLE_MODEL",
+                                    "created_at":  "2026-12-29T14:57:28.951+00:00"
+                                },
+                                {
+                                    "id":  18,
+                                    "workflow_id":  "c0e2f84a-3c86-4038-8c39-23593807822f",
+                                    "event_type":  "CLAIMED",
+                                    "details":  "Durable queue claimed",
+                                    "created_at":  "2026-12-29T14:57:29.118+00:00"
+                                },
+                                {
+                                    "id":  19,
+                                    "workflow_id":  "c0e2f84a-3c86-4038-8c39-23593807822f",
+                                    "event_type":  "PARTIAL",
+                                    "details":  "Insufficient token budget before provider call",
+                                    "created_at":  "2026-12-29T14:57:29.118+00:00"
+                                }
+                            ],
+                  "Count":  3
+              }
+}

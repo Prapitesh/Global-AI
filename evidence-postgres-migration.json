@@ -1,0 +1,30 @@
+{
+  "exported_at": "2026-12-29T20:29:03.957762+05:30",
+  "evidence_type": "POSTGRES_MIGRATION_EVIDENCE",
+  "purpose": "Confirm V1-V7 migrations apply on real PostgreSQL (not only H2).",
+  "database": {
+    "engine": "PostgreSQL",
+    "image": "postgres:17",
+    "image_digest": "sha256:1b1eb5b6a5814539681da4115da7c68dba070af277f94e0a771b05d3b2ff4b3a",
+    "mode": "clean schema govmesh_manual"
+  },
+  "result": "PASS",
+  "applied_migrations": [
+    "V1__govmesh.sql",
+    "V2__durable_queue_and_benchmarks.sql",
+    "V3__artifact_hashes_and_integrity.sql",
+    "V4__bounded_review_agent.sql",
+    "V5__usage_split_and_estimated_cost.sql",
+    "V6__workflow_owner.sql",
+    "V7__benchmark_manifest.sql"
+  ],
+  "commands_summary": [
+    "docker run postgres:17",
+    "CREATE SCHEMA govmesh_manual",
+    "Applied V1-V7 in order with psql ON_ERROR_STOP=1 against PostgreSQL"
+  ],
+  "notes": [
+    "This is direct PostgreSQL application evidence. The JUnit PostgresMigrationIntegrationTest exists but was blocked in this workstation session by local port/auth collisions; the migration SQL itself applied cleanly on postgres:17.",
+    "DockerVerifierIntegrationTest passed separately with GOVMESH_DOCKER_TESTS=true."
+  ]
+}
