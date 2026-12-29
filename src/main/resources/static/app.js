@@ -371,6 +371,7 @@ async function runStrategyComparison() {
     notice.textContent = "Running 4-strategy comparison (fixed A, fixed B, adaptive router, adaptive router + bounded recovery)...";
     const accepted = await api("/api/benchmarks/comparisons/strategies", {
       method: "POST",
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ taskType, modelIds: enabled.slice(0, 2), repetitions: 1, orchestrationMode: "SINGLE_MODEL" })
     }).then((r) => r.json());
     let comparison = null;
