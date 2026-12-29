@@ -31,7 +31,6 @@ public class ApiSecurityFilter extends OncePerRequestFilter {
     public static final String PRINCIPAL_ATTRIBUTE="govmesh.authenticatedPrincipal";
     public static final String ROLE_ATTRIBUTE="govmesh.authenticatedRole";
     private static final Set<String> HEALTH_PATHS=Set.of("/api/health","/api/health/ready");
-    private static final Set<String> PUBLIC_ASSET_PATHS=Set.of("/","/index.html","/app.js","/styles.css");
     private static final String CSP="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
     private static final Logger audit=LoggerFactory.getLogger("com.govmesh.security.audit");
 
@@ -41,6 +40,8 @@ public class ApiSecurityFilter extends OncePerRequestFilter {
     private final Set<String> allowedOrigins;
     private final RateLimiter rateLimiter;
 
+    private final boolean allowUnauthenticatedRemote;
+
     @Autowired public ApiSecurityFilter(
             @Value("${govmesh.api-token:}") String token,
             @Value("${govmesh.require-auth:false}") boolean requireAuth,
@@ -48,7 +49,8 @@ public class ApiSecurityFilter extends OncePerRequestFilter {
             @Value("${govmesh.allowed-origins:}") String allowedOrigins,
             @Value("${govmesh.rate-limit.requests-per-minute:240}") int requestsPerMinute,
             @Value("${govmesh.rate-limit.mutations-per-minute:60}") int mutationsPerMinute,
-            @Value("${govmesh.api-credentials:}") String configuredCredentials){
+            @Value("${govmesh.api-credentials:}") String configuredCredentials,
+            @Value("${govmesh.allow-unauthenticated-remote:false}") boolean allowUnauthenticatedRemote){
         Map<String,Credential> configured=parseCredentials(configuredCredentials);
         if(token!=null&&!token.isBlank()){
             if(token.length()<32)throw new IllegalStateException("Configure GOVMESH_API_TOKEN with at least 32 characters");
@@ -57,7 +59,10 @@ public class ApiSecurityFilter extends OncePerRequestFilter {
         }
         if(requireAuth&&configured.isEmpty())throw new IllegalStateException("Configure GOVMESH_API_TOKEN or GOVMESH_API_CREDENTIALS");
         this.credentials=Map.copyOf(configured);
-        this.authenticationRequired=requireAuth||!configured.isEmpty();
+        // Public demo mode: only when explicitly enabled, no auth configured/required, and intended for fixture demos.
+        boolean demoPublic = allowUnauthenticatedRemote && !requireAuth && configured.isEmpty();
+        this.authenticationRequired = requireAuth || !configured.isEmpty();
+        this.allowUnauthenticatedRemote = demoPublic;
         this.hsts=hsts;
         this.allowedOrigins=parseOrigins(allowedOrigins);
         this.rateLimiter=new RateLimiter(requestsPerMinute,mutationsPerMinute);
@@ -65,7 +70,12 @@ public class ApiSecurityFilter extends OncePerRequestFilter {
 
     ApiSecurityFilter(String token,boolean requireAuth,boolean hsts,String allowedOrigins,
                       int requestsPerMinute,int mutationsPerMinute){
-        this(token,requireAuth,hsts,allowedOrigins,requestsPerMinute,mutationsPerMinute,"");
+        this(token,requireAuth,hsts,allowedOrigins,requestsPerMinute,mutationsPerMinute,"",false);
+    }
+
+    ApiSecurityFilter(String token,boolean requireAuth,boolean hsts,String allowedOrigins,
+                      int requestsPerMinute,int mutationsPerMinute,String configuredCredentials){
+        this(token,requireAuth,hsts,allowedOrigins,requestsPerMinute,mutationsPerMinute,configuredCredentials,false);
     }
 
     @Override
@@ -73,16 +83,15 @@ public class ApiSecurityFilter extends OncePerRequestFilter {
         applySecurityHeaders(res);
         String path=canonicalPath(req);
         boolean health=HEALTH_PATHS.contains(path);
-        boolean publicAsset=isPublicAsset(path,req.getMethod());
 
-        if(!authenticationRequired&&!isLoopback(req.getRemoteAddr())){
+        if(!authenticationRequired&&!allowUnauthenticatedRemote&&!isLoopback(req.getRemoteAddr())){
             reject(req,res,403,"Remote access requires bearer token authentication");return;
         }
-        if(!authenticationRequired&&!isLoopbackHost(hostOf(req))){
+        if(!authenticationRequired&&!allowUnauthenticatedRemote&&!isLoopbackHost(hostOf(req))){
             reject(req,res,403,"Non-loopback Host requires bearer token authentication");return;
         }
         Credential principal=null;
-        if(!health&&!publicAsset&&authenticationRequired){
+        if(!health&&authenticationRequired){
             principal=authenticate(req.getHeader("Authorization"));
             if(principal==null){
                 res.setHeader("WWW-Authenticate","Bearer");
@@ -91,7 +100,7 @@ public class ApiSecurityFilter extends OncePerRequestFilter {
             if(isMutation(req.getMethod())&&principal.role()==Role.VIEWER){
                 reject(req,res,403,"Insufficient role");return;
             }
-        }else if(!health&&!publicAsset){
+        }else if(!health){
             principal=new Credential("legacy",Role.ADMIN,null);
         }
         if(principal!=null){
@@ -103,7 +112,7 @@ public class ApiSecurityFilter extends OncePerRequestFilter {
         if(!originAllowed(req)){
             reject(req,res,403,"Cross-origin request blocked");return;
         }
-        if(!health&&!publicAsset){
+        if(!health){
             boolean mutation=isMutation(req.getMethod());
             var decision=rateLimiter.check(String.valueOf(req.getRemoteAddr()),mutation,System.currentTimeMillis());
             if(!decision.allowed()){
@@ -210,10 +219,6 @@ public class ApiSecurityFilter extends OncePerRequestFilter {
         int semi=contentType.indexOf(';');
         String type=(semi<0?contentType:contentType.substring(0,semi)).trim().toLowerCase(Locale.ROOT);
         return "application/json".equals(type)||(type.startsWith("application/")&&type.endsWith("+json"));
-    }
-
-    private static boolean isPublicAsset(String path,String method){
-        return ("GET".equals(method)||"HEAD".equals(method))&&PUBLIC_ASSET_PATHS.contains(path);
     }
 
     /** Collapses duplicate slashes and strips matrix parameters so path tricks cannot skip the guard. */
