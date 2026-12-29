@@ -25,6 +25,9 @@ async function api(path, options = {}) {
   if (!response.ok) {
     let message = `HTTP ${response.status}`;
     try { message = (await response.json()).error || message; } catch (_) {}
+    if (response.status === 401) {
+      message = "Unauthorized (provide API token in API access, or deploy the Spring Boot app so UI+API share the same origin).";
+    }
     throw new Error(message);
   }
   return response;
