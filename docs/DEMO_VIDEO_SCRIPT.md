@@ -1,5 +1,7 @@
 # 3-5 Minute Demo Video Script + Trial-Run Checklist (GovMesh)
 
+Short run order, concurrency facts, and judge Q&A: [PRESENTATION_RUNBOOK.md](PRESENTATION_RUNBOOK.md).
+
 ## Read this first: what is real vs simulated
 - **Real mode (record this for "actual working")**: local backend with `--spring.profiles.active=live`, local Ollama models, and Docker running `eclipse-temurin:21-jdk`. Diagnostics shows `MODE: LIVE` / fixture false, Docker available, image present. Runs are real generation + real isolated verification.
 - **Simulated demo (Render/Vercel public URL)**: runs the `render-demo` overlay (`govmesh.fixture=true`) because free Render has no Ollama/Docker. The UI labels it `SIMULATED DEMO` and `SIMULATED FIXTURES`. It demonstrates the control flow, queue, routing, reviewer call, persistence and evidence export, not model quality.

@@ -34,6 +34,7 @@
 - Export comparison JSON from the Benchmarks view (`evidence_type=BENCHMARK_COMPARISON_EVIDENCE`, includes manifest + diagnostics).
 - Devpost draft: [docs/DEVPOST_SUBMISSION.md](docs/DEVPOST_SUBMISSION.md).
 - Demo video script + trial-run checklist (real vs simulated, recording setup, acceptance checks): [docs/DEMO_VIDEO_SCRIPT.md](docs/DEMO_VIDEO_SCRIPT.md).
+- Presentation runbook (concurrency, ideal run order, judge Q&A): [docs/PRESENTATION_RUNBOOK.md](docs/PRESENTATION_RUNBOOK.md).
 - The Benchmarks view also shows runner diagnostics (Docker/image/limits/network isolation) and an architecture/evidence-boundary panel separating simulated fixture, real provider/verifier, and calibration/profile evidence.
 - Export a workflow's request, status, attempts, verification, hashes, and ordered event trace as a JSON evidence bundle.
 - Copy a bearer token into the **API access** menu only when using a token-protected server. The public Render simulated demo needs no token; a token-protected local/production server still requires one.
