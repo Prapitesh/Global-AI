@@ -19,6 +19,7 @@
 - `real-evidence-6tasks.json` — real 6-contract baseline vs recovery run, 1 repetition per task/model/mode (no recovery lift observed; small sample).
 - `evidence-controlled-recovery.json` — simulated controlled recovery (labeled).
 - `evidence-budget-guard.json` — budget guard negative test (labeled).
+- `evidence-public-demo.json` — tokenless Render/Vercel fixture-demo deployment check (simulated; not model quality).
 - `evidence-postgres-migration.json` — V1–V7 applied on postgres:17.
 - `evidence-environment.json` — environment/model/image provenance.
 - `docs/DEVPOST_SUBMISSION.md` — submission draft.

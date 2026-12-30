@@ -66,7 +66,7 @@ public class ApiSecurityFilter extends OncePerRequestFilter {
         if(publicDemoRequested&&!(fixture&&allowUnauthenticatedRemote&&!requireAuth)){
             throw new IllegalStateException("govmesh.public-demo requires fixture mode, allow-unauthenticated-remote=true, and require-auth=false");
         }
-        boolean demoPublic = allowUnauthenticatedRemote && !requireAuth && (configured.isEmpty() || (publicDemoRequested && fixture));
+        boolean demoPublic = fixture && allowUnauthenticatedRemote && !requireAuth && (configured.isEmpty() || publicDemoRequested);
         if(demoPublic)configured=Map.of();
         this.credentials=Map.copyOf(configured);
         this.authenticationRequired = !demoPublic && (requireAuth || !configured.isEmpty());

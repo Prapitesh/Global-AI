@@ -62,13 +62,15 @@ Source: `real-evidence-6tasks.json` (all 6 contracts: second-largest, palindrome
 # simulated demo profile: http://localhost:8090/
 ```
 Demo video plan + trial-run checklist (what to record as real vs simulated, pre-flight setup, acceptance checks): [DEMO_VIDEO_SCRIPT.md](DEMO_VIDEO_SCRIPT.md).
+Presentation runbook (concurrency facts, ideal run order, judge Q&A): [PRESENTATION_RUNBOOK.md](PRESENTATION_RUNBOOK.md).
 
 ## Evidence artifacts
 - `real-evidence-workflow.json` — real non-fixture local run (Ollama + Docker verifier, PASS).
 - `real-evidence-strategy.json` — real 4-strategy comparison (small sample).
 - `evidence-controlled-recovery.json` — simulated controlled recovery (labeled).
 - `evidence-budget-guard.json` — budget guard negative test (labeled).
-- `evidence-postgres-migration.json` — V1–V7 applied on postgres:17 clean schema.
+- `evidence-public-demo.json` - tokenless Render/Vercel fixture-demo deployment check (simulated; proves reachability/auth-mode/control flow only).
+- `evidence-postgres-migration.json` - V1-V7 applied on postgres:17 clean schema.
 - `evidence-environment.json` — environment/model/image provenance.
 
 ## Limits (honest)

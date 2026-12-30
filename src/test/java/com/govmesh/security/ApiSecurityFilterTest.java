@@ -165,6 +165,16 @@ class ApiSecurityFilterTest {
         f.doFilter(req,res,chain);
         assertNull(chain.getRequest());
         assertEquals(401,res.getStatus());
+
+        // Even with auth relaxed and no token configured, remote unauthenticated access requires fixture mode.
+        var nonFixture=new ApiSecurityFilter("",false,false,"",100,50,"",true,false,false);
+        var remote=request("GET","/api/models");
+        remote.setRemoteAddr("10.1.2.3");
+        var blocked=new MockHttpServletResponse();
+        var blockedChain=new MockFilterChain();
+        nonFixture.doFilter(remote,blocked,blockedChain);
+        assertNull(blockedChain.getRequest());
+        assertEquals(403,blocked.getStatus());
     }
 
     @Test
