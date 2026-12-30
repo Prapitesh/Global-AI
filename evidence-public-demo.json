@@ -1,12 +1,18 @@
 {
-  "exported_at": "2026-12-30T15:06:10.9140574Z",
+  "exported_at": "2026-12-30T16:24:50.748031Z",
   "evidence_type": "PUBLIC_DEMO_DEPLOYMENT_CHECK",
   "mode": "SIMULATED_FIXTURE_PUBLIC_DEMO",
-  "note": "Public Render/Vercel demo runs the fixture-only render-demo overlay; these checks prove tokenless deployment reachability, security-mode configuration, rate-limited API flow, persistence, and simulated workflow/comparison completion. They are NOT model-quality evidence.",
+  "note": "Public Render/Vercel demo runs the fixture-only render-demo overlay; these checks prove tokenless deployment reachability, security-mode configuration, rate-limited API flow, persistence, simulated workflow/comparison completion, and real-evidence replay endpoint availability. They are NOT model-quality evidence and NOT real model execution.",
   "render_url": "https://govmesh-ai-backend.onrender.com",
   "vercel_url": "https://govmesh-ai-frontend.vercel.app",
   "auth": "tokenless public fixture demo (govmesh.public-demo=true + fixture=true + allow-unauthenticated-remote=true + require-auth=false)",
   "checks": {
+    "render_health": {
+      "status": 200,
+      "body": {
+        "status": "UP"
+      }
+    },
     "render_models_without_token": {
       "status": 200,
       "enabled_models": [
@@ -22,56 +28,41 @@
       "dockerEnabled": false,
       "dockerAvailable": false
     },
-    "vercel_models_without_token": {
+    "render_real_evidence_replay_without_token": {
       "status": 200,
-      "count": 4
+      "evidence_type": "RECORDED_REAL_EVIDENCE_REPLAY",
+      "source_mode": "LOCAL_LIVE_NON_FIXTURE",
+      "workflow_status": "COMPLETED",
+      "workflow_simulated": false,
+      "six_tasks_source_file": "real-evidence-6tasks.json"
     },
-    "render_workflow_without_token": {
-      "id": "84e1611d-319a-4717-a88b-1d408ce9ffca",
-      "status": "COMPLETED",
-      "simulated": true,
-      "outcome": "PASS",
-      "attempts": 1
-    },
-    "vercel_workflow_without_token": {
-      "id": "b1ac8ec0-379c-4806-8132-2fd96d04f19b",
-      "status": "COMPLETED",
-      "simulated": true,
-      "outcome": "PASS",
-      "attempts": 1
-    },
-    "vercel_strategy_comparison_without_token": {
-      "id": "32d39e3c-d71d-4582-9805-6cca105da9b5",
-      "complete": true,
-      "simulated": true,
-      "runs": 4,
-      "summary": [
-        {
-          "modelId": "ollama",
-          "finalPasses": 1,
-          "averageLatencyMs": 1.0,
-          "scheduled": 1
-        },
-        {
-          "modelId": "ollama-coder",
-          "finalPasses": 1,
-          "averageLatencyMs": 1.0,
-          "scheduled": 1
-        },
-        {
-          "modelId": "adaptive-router (single-model)",
-          "finalPasses": 1,
-          "averageLatencyMs": 1.0,
-          "scheduled": 1
-        },
-        {
-          "modelId": "adaptive-router (review-on-failure)",
-          "finalPasses": 1,
-          "averageLatencyMs": 1.0,
-          "scheduled": 1
-        }
+    "vercel_frontend": {
+      "status": 200,
+      "contains": [
+        "GovMesh",
+        "Real Proof",
+        "SIMULATED"
       ]
+    },
+    "render_single_model_workflow": {
+      "id": "9d62f4bb-e7e0-47a6-9129-5eacd389aaf3",
+      "status": "COMPLETED",
+      "simulated": true,
+      "attempts": 1,
+      "agent_calls": 0
+    },
+    "render_plan_review_workflow": {
+      "id": "2f11e93c-3d0f-4b89-abc0-9e958821bad8",
+      "status": "COMPLETED",
+      "simulated": true,
+      "attempts": 2,
+      "agent_calls": 2,
+      "agent_roles": [
+        "PLANNER:COMPLETED:ollama-coder",
+        "REVIEWER:COMPLETED:ollama-coder"
+      ],
+      "budget_consumed": 380
     }
   },
-  "fixture_model_note": "In fixture mode /api/models reports simulated providers as enabled; benchmarks still accept only the two local model IDs (ollama, ollama-coder)."
+  "limits": "Small live deployment check only. Public demo is simulated fixture mode (no real model calls, no Docker). Real non-fixture evidence is replayed from checked-in JSON recorded on a local machine with Ollama + Docker."
 }
