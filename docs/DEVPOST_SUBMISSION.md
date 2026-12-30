@@ -83,7 +83,14 @@ Java 21, Spring Boot 3.5.7, Spring JDBC, Flyway, H2, PostgreSQL 17, Docker, Olla
 - Public simulated demo (no token required): https://govmesh-ai-frontend.vercel.app/ (or https://govmesh-ai-backend.onrender.com/). Free Render cold start may take ~50 seconds.
 - What to click: **Console** → preset **3-agent flow** → **Execute workflow** for the planner → generator → verifier → reviewer trace; **Real Proof** for recorded real Ollama + Docker evidence; **Architecture** for the control-plane diagram and authority matrix; **Benchmarks** for the two-model and 4-strategy comparisons (labeled simulated on the public instance).
 - Local real run: local Ollama models + Docker (`eclipse-temurin:21-jdk`), `live` profile, `govmesh.fixture=false`; demo profile: `./demo.ps1` → http://localhost:8090/.
-- Docs: [ARCHITECTURE.md](ARCHITECTURE.md), [SCALE_AND_COMMERCIAL.md](SCALE_AND_COMMERCIAL.md), [PRESENTATION_RUNBOOK.md](PRESENTATION_RUNBOOK.md), [DEMO_VIDEO_SCRIPT.md](DEMO_VIDEO_SCRIPT.md).
+- Docs: [ARCHITECTURE.md](ARCHITECTURE.md), [SCALE_AND_COMMERCIAL.md](SCALE_AND_COMMERCIAL.md), [PRESENTATION_RUNBOOK.md](PRESENTATION_RUNBOOK.md), [DEMO_VIDEO_SCRIPT.md](DEMO_VIDEO_SCRIPT.md), [SUBMISSION_CHECKLIST.md](SUBMISSION_CHECKLIST.md).
+
+## Submission checklist (Zyrelyx/Devpost)
+- [x] Working build & live deployment: public Render/Vercel fixture demo (tokenless, labeled simulated) + local real non-fixture mode instructions.
+- [x] Source code / repository access: https://github.com/Prapitesh/Global-AI
+- [ ] Technical walkthrough video: record and upload (see `DEMO_VIDEO_SCRIPT.md`).
+- [x] Architecture & setup summary: `README.md`, `ARCHITECTURE.md`, `SCALE_AND_COMMERCIAL.md`, this document.
+- [ ] Publish Devpost submission before **Dec 31, 2026 8:45 PM IST** with repo, live link, video, and this write-up.
 
 ## Evidence artifacts in the repo
 - `real-evidence-workflow.json` — real non-fixture local run (Ollama + Docker verifier, PASS).
