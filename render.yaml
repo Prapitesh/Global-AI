@@ -45,4 +45,4 @@ services:
       - key: ENABLE_DOCKER_VERIFY
         value: "false"
       - key: GOVMESH_ALLOWED_ORIGINS
-        value: https://govmesh-ai-frontend.vercel.app
+        value: https://govmesh-ai-frontend.vercel.app,https://govmesh-ai-backend.onrender.com
