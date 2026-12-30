@@ -61,6 +61,8 @@ Source: `real-evidence-6tasks.json` (all 6 contracts: second-largest, palindrome
 ```
 Real local run (non-fixture): set `govmesh.fixture=false`, enable Docker, configure local Ollama models, run the app and use the dashboard/API.
 
+Demo video plan + trial-run checklist (what to record as real vs simulated, pre-flight setup, acceptance checks): [DEMO_VIDEO_SCRIPT.md](DEMO_VIDEO_SCRIPT.md).
+
 ## Evidence artifacts
 - `real-evidence-workflow.json` — real non-fixture local run (Ollama + Docker verifier, PASS).
 - `real-evidence-strategy.json` — real 4-strategy comparison (small sample).

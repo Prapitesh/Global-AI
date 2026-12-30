@@ -28,6 +28,7 @@
 - Use **Run 4-strategy comparison** (`POST /api/benchmarks/comparisons/strategies`) to run fixed model A, fixed model B, adaptive router (router-selected), and adaptive router + bounded recovery on the same contract; export JSON evidence. This is a small controlled comparison, not a general quality leaderboard.
 - Export comparison JSON from the Benchmarks view (`evidence_type=BENCHMARK_COMPARISON_EVIDENCE`, includes manifest + diagnostics).
 - Devpost draft: [docs/DEVPOST_SUBMISSION.md](docs/DEVPOST_SUBMISSION.md).
+- Demo video script + trial-run checklist (real vs simulated, recording setup, acceptance checks): [docs/DEMO_VIDEO_SCRIPT.md](docs/DEMO_VIDEO_SCRIPT.md).
 - The Benchmarks view also shows runner diagnostics (Docker/image/limits/network isolation) and an architecture/evidence-boundary panel separating simulated fixture, real provider/verifier, and calibration/profile evidence.
 - Export a workflow's request, status, attempts, verification, hashes, and ordered event trace as a JSON evidence bundle.
 - Copy a bearer token into the **API access** menu only when using a token-protected live server.
