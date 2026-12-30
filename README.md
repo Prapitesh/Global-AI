@@ -11,7 +11,7 @@
 ## Evidence (included)
 - `real-evidence-workflow.json` — real non-fixture local run (Ollama + Docker verifier, PASS).
 - `real-evidence-strategy.json` — real 4-strategy comparison (small sample).
-- `real-evidence-6tasks.json` — real 6-contract baseline vs recovery run (generated when evaluation completes).
+- `real-evidence-6tasks.json` — real 6-contract baseline vs recovery run, 1 repetition per task/model/mode (no recovery lift observed; small sample).
 - `evidence-controlled-recovery.json` — simulated controlled recovery (labeled).
 - `evidence-budget-guard.json` — budget guard negative test (labeled).
 - `evidence-postgres-migration.json` — V1–V7 applied on postgres:17.
@@ -59,7 +59,7 @@
 
 Transactions roll back related database writes together; they do not encompass external HTTP or Docker calls. The same idempotency key with a different contract returns HTTP 409. The typed response uses snake_case consistently for database-derived fields, including H2 demo (previously H2 could return uppercase keys).
 ## Remaining scope
-An internal security self-assessment and code hardening are documented in [docs/SECURITY_ASSESSMENT.md](docs/SECURITY_ASSESSMENT.md); it predates the V5/V6 changes and is not an independent audit. Optional named API credentials now provide `VIEWER`, `OPERATOR`, and `ADMIN` roles, with owner-scoped workflow and benchmark access. This remains a shared single-tenant service, not OIDC/SSO or full tenant isolation. Before public/multi-tenant use, still add TLS termination, external secret storage/rotation, distributed rate limiting, centralized audit/SIEM, supply-chain and independent security testing, retention controls, and a production-grade identity provider. Real model-quality evaluation remains uncollected; the demo profile is simulated.
+An internal security self-assessment and code hardening are documented in [docs/SECURITY_ASSESSMENT.md](docs/SECURITY_ASSESSMENT.md); it predates the V5/V6 changes and is not an independent audit. Optional named API credentials now provide `VIEWER`, `OPERATOR`, and `ADMIN` roles, with owner-scoped workflow and benchmark access. This remains a shared single-tenant service, not OIDC/SSO or full tenant isolation. Before public/multi-tenant use, still add TLS termination, external secret storage/rotation, distributed rate limiting, centralized audit/SIEM, supply-chain and independent security testing, retention controls, and a production-grade identity provider. Only small fixed-contract real runs are collected so far (`real-evidence-*.json`); a broad model-quality benchmark and independent holdout evaluation remain uncollected, and the demo profile is simulated.
 
 ## Key-free local execution
 Cloud calls default OFF (ENABLE_CLOUD_MODELS=false); local model IDs default to ollama (llama3.2:3b) and ollama-coder (qwen2.5:7b), matching the model tags available on the development machine. Override `OLLAMA_MODEL` and `OLLAMA_CODER_MODEL` when your installed tags differ. One worker runs at a time and releases models after each generation to limit memory. Docker Desktop must be running and eclipse-temurin:21-jdk must exist locally for live verification. No host execution fallback; failure is explicitly recorded. To disable isolated execution set ENABLE_DOCKER_VERIFY=false. The verifier tests a fixed Java contract and does not prove adversarial safety or general correctness. Never expose publicly without the independent security review listed under Remaining scope.
