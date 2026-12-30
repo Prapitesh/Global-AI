@@ -95,7 +95,7 @@ Say the perspective: "The verifier is the authority; the reviewer is advisory; e
 - [ ] Export JSON works and file contains workflow id, attempts, verification, artifact hash, manifest/diagnostics.
 - [ ] Rate limits/budget guard shown or described accurately.
 - [ ] Backup recording and backup evidence files exist offline.
-- [ ] Submission has: video URL (public/unlisted YouTube), GitHub repo URL, live demo URL + access instructions (token if required), evidence file list, honest limitations.
+- [ ] Submission has: video URL (public/unlisted YouTube), GitHub repo URL, live demo URL + access instructions (public simulated demo needs no token; list a token only if you link a token-protected server), evidence file list, honest limitations.
 
 ## Fallback if live recording fails
 1. Use the pre-recorded backup take; do not fake live output.
