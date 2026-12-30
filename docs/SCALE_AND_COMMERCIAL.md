@@ -58,9 +58,21 @@ These teams already pay for model access and CI; the missing piece is control an
 
 ---
 
-## 3. Scale path (roadmap, not built)
+## 3. Now vs future plan (mapped to current gaps)
 
-The current design already isolates the two things that block horizontal scale — queue concurrency and verification isolation — so the migration is localized rather than a rewrite.
+The current design already isolates the two things that block horizontal scale - queue concurrency and verification isolation - so the migration is localized rather than a rewrite. Items marked **Now** are implemented or safe to claim now; **Future** is roadmap (not built).
+
+| Gap | Now (implemented / pre-deadline) | Future (roadmap) | Why credible |
+|---|---|---|---|
+| Parallelism / scale execution | Sequential by design: 1 active workflow (`execution_mutex` + `activeCount()==0`), queue cap 8, 2 local models, no parallel model calls. UI/docs state this explicitly; lease fencing and `INTERRUPTED` handling are already real. | Lease-based worker pool (`activeCount() < workerSlots`), per-model/provider concurrency caps, separate verifier workers, heartbeat/metrics, load tests. | Claim/lease/ownership checks already exist; only the concurrency predicate and worker scheduling expand. |
+| Evaluation size | 6 fixed self-authored Java contracts; 1-rep real 6-task bundle recorded; 3-rep real run in progress (publish only when `complete=true`). Real-evidence replay UI exposes raw JSON. | Larger held-out task packs/languages, 5–10+ reps, trial-level confidence intervals, independent harnesses, dated baseline snapshots, SWE-bench-style external runs only when actually executed. | Harness + evidence export + benchmark manifests already exist. |
+| Recovery lift unproven | Report negative result as-is (no reviewer-assisted recovery pass observed in recorded 6-task run; reviewer added latency). No cherry-picked lift claim. | Prompt/model tuning by failure class, heterogeneous model pools, reviewer only where failure taxonomy indicates value, measured pass-rate delta with enough reps; keep failures visible. | Reviewer/planner calls, outcomes, and latency are already recorded per run. |
+| Agentic depth bounded/minimal | Bounded planner + generator + verifier + reviewer with explicit authority: planner/reviewer advisory, verifier decides. Token caps, shared budget/deadline, planner fallback on error, agent-call traces/events. | Structured plan schema + validation, tool-using planner (reads verifier/test evidence), strict multi-step repair loop with budget/step caps, failure-taxonomy routing, replayable agent traces. | Current agent-call persistence and bounded-budget model can carry richer step types. |
+| Real hosted live demo gap | Public Render/Vercel is fixture-only (free tier has no Ollama/Docker) with explicit SIMULATED banner; Real Proof tab replays recorded real local Ollama+Docker evidence. Real local demo/video is the undeniable live proof path. | Paid/self-hosted VM with Docker + Ollama + HTTPS/auth, persistent volume, optional scheduled smoke run storing evidence bundles, public recorded-run gallery. | Same app/profile model already supports live non-fixture mode locally. |
+| Single modality / narrow domain | Text-only Java task -> candidate code -> deterministic test verdict. Not claimed as multimodal; control-plane pattern is modality-agnostic. | Add a real second modality only with deterministic checks (e.g., screenshot/log input tied to tests/diffs), separately labeled evidence. | Verifier boundary and evidence model are independent of input modality. |
+| Productization gaps | Single-tenant MVP: named credentials/roles, owner scoping, rate limits, body caps, fail-closed public demo guard, optional dated pricing fields. CI workflow exists but push is blocked by token scope. | OIDC/SSO, tenant isolation, external secret manager, distributed rate limiting, audit/SIEM export, retention controls, signed artifacts/images, SBOM/dependency scanning, independent security review, metered cost (`tokens * dated rates`). | Role/owner/auth seams and evidence/cost fields already exist as seeds. |
+
+### Scale path (technical)
 
 | Stage | Today | Next step | Why it is credible |
 |---|---|---|---|

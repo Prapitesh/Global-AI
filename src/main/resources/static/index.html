@@ -280,21 +280,21 @@
         </div>
         <div class="panel">
           <div class="panel-heading">
-            <div><p class="section-label">SCALE &amp; COMMERCIAL PATH</p><h2>Credible wedge, honest roadmap</h2></div>
+            <div><p class="section-label">SCALE &amp; COMMERCIAL PATH</p><h2>Now implemented vs future roadmap</h2></div>
           </div>
           <div class="path-block">
             <h3>Beachhead buyer</h3>
             <p>Platform engineering and AI infrastructure teams in regulated or cost-sensitive organizations that need policy controls, independent verification, and audit evidence before allowing AI-generated code into delivery workflows.</p>
           </div>
           <div class="path-block">
-            <h3>Current MVP (verified)</h3>
-            <p>Single-tenant control plane, sequential execution, 2 local Ollama models, 6 fixed Java contracts, Postgres/H2 persistence, isolated verifier, JSON evidence export.</p>
+            <h3>Now (implemented, verified)</h3>
+            <p>Sequential by design (1 active workflow, queue cap 8, 2 local models). Lease fencing, idempotency, bounded planner+generator+reviewer, Docker verifier as sole authority, 6 fixed contracts, JSON/SSE evidence, real-evidence replay, role/rate-limit/body-cap guards. Real 6-task run: no recovery lift observed (reported as-is).</p>
           </div>
           <div class="path-block roadmap">
-            <h3>Next to production (roadmap, not claimed built)</h3>
-            <p>Replace global execution mutex with lease-based worker pools; managed Postgres; external rate limiter; org/RBAC/SSO; object-storage evidence retention; more language/task packs; per-tenant quotas and billing; SIEM export.</p>
+            <h3>Future (roadmap, not claimed built)</h3>
+            <p>Worker pool (<code>activeCount() &lt; workerSlots</code>) + per-model caps, verifier pool/cache, larger held-out evals, structured/tool-using planner, real hosted VM (Docker+Ollama), OIDC/RBAC/tenant isolation, distributed rate limits, SIEM/audit export, dated cost metering.</p>
           </div>
-          <p class="small-note">Full architecture and commercial notes: <code>docs/ARCHITECTURE.md</code> and <code>docs/SCALE_AND_COMMERCIAL.md</code> in the repository. No speculative pricing or enterprise-readiness claims.</p>
+          <p class="small-note">Gap-mapped now/future plan: <code>docs/SCALE_AND_COMMERCIAL.md</code>. Architecture: <code>docs/ARCHITECTURE.md</code>. No speculative pricing or enterprise-readiness claims.</p>
         </div>
       </div>
     </section>
