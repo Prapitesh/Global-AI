@@ -51,7 +51,9 @@ public class ApiSecurityFilter extends OncePerRequestFilter {
             @Value("${govmesh.rate-limit.requests-per-minute:240}") int requestsPerMinute,
             @Value("${govmesh.rate-limit.mutations-per-minute:60}") int mutationsPerMinute,
             @Value("${govmesh.api-credentials:}") String configuredCredentials,
-            @Value("${govmesh.allow-unauthenticated-remote:false}") boolean allowUnauthenticatedRemote){
+            @Value("${govmesh.allow-unauthenticated-remote:false}") boolean allowUnauthenticatedRemote,
+            @Value("${govmesh.public-demo:false}") boolean publicDemoRequested,
+            @Value("${govmesh.fixture:false}") boolean fixture){
         Map<String,Credential> configured=parseCredentials(configuredCredentials);
         if(token!=null&&!token.isBlank()){
             if(token.length()<32)throw new IllegalStateException("Configure GOVMESH_API_TOKEN with at least 32 characters");
@@ -59,10 +61,15 @@ public class ApiSecurityFilter extends OncePerRequestFilter {
             configured.put("legacy",new Credential("legacy",Role.ADMIN,sha256(token)));
         }
         if(requireAuth&&configured.isEmpty())throw new IllegalStateException("Configure GOVMESH_API_TOKEN or GOVMESH_API_CREDENTIALS");
+        // Public fixture demo: only honored with fixture=true, allow-unauthenticated-remote=true and require-auth=false.
+        // It intentionally ignores token/credential env vars so a fixture-only public demo can be tokenless.
+        if(publicDemoRequested&&!(fixture&&allowUnauthenticatedRemote&&!requireAuth)){
+            throw new IllegalStateException("govmesh.public-demo requires fixture mode, allow-unauthenticated-remote=true, and require-auth=false");
+        }
+        boolean demoPublic = allowUnauthenticatedRemote && !requireAuth && (configured.isEmpty() || (publicDemoRequested && fixture));
+        if(demoPublic)configured=Map.of();
         this.credentials=Map.copyOf(configured);
-        // Public demo mode: only when explicitly enabled, no auth configured/required, and intended for fixture demos.
-        boolean demoPublic = allowUnauthenticatedRemote && !requireAuth && configured.isEmpty();
-        this.authenticationRequired = requireAuth || !configured.isEmpty();
+        this.authenticationRequired = !demoPublic && (requireAuth || !configured.isEmpty());
         this.allowUnauthenticatedRemote = demoPublic;
         this.hsts=hsts;
         this.allowedOrigins=parseOrigins(allowedOrigins);
@@ -77,6 +84,13 @@ public class ApiSecurityFilter extends OncePerRequestFilter {
     ApiSecurityFilter(String token,boolean requireAuth,boolean hsts,String allowedOrigins,
                       int requestsPerMinute,int mutationsPerMinute,String configuredCredentials){
         this(token,requireAuth,hsts,allowedOrigins,requestsPerMinute,mutationsPerMinute,configuredCredentials,false);
+    }
+
+    ApiSecurityFilter(String token,boolean requireAuth,boolean hsts,String allowedOrigins,
+                      int requestsPerMinute,int mutationsPerMinute,String configuredCredentials,
+                      boolean allowUnauthenticatedRemote){
+        this(token,requireAuth,hsts,allowedOrigins,requestsPerMinute,mutationsPerMinute,configuredCredentials,
+                allowUnauthenticatedRemote,false,false);
     }
 
     @Override

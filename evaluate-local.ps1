@@ -45,7 +45,8 @@ if ($health.status -ne "UP") {
     throw "GovMesh health check did not return UP."
 }
 
-$models = @(Invoke-GovMeshApi -Path "/models")
+# Pipe through ForEach-Object so Windows PowerShell 5.1 (which does not enumerate JSON arrays) and PowerShell 7 both yield a flat model array.
+$models = @(Invoke-GovMeshApi -Path "/models" | ForEach-Object { $_ })
 $eligibleModels = @($models | Where-Object { $_.local -and $_.enabled })
 if ($ModelIds.Count -eq 0) {
     if ($eligibleModels.Count -lt 2) {

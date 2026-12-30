@@ -1,4 +1,4 @@
-﻿const $ = (selector) => document.querySelector(selector);
+const $ = (selector) => document.querySelector(selector);
 let activeWorkflow = null;
 let activeContract = null;
 let pollTimer = null;
@@ -26,7 +26,7 @@ async function api(path, options = {}) {
     let message = `HTTP ${response.status}`;
     try { message = (await response.json()).error || message; } catch (_) {}
     if (response.status === 401) {
-      message = "Unauthorized (provide API token in API access, or deploy the Spring Boot app so UI+API share the same origin).";
+      message = "Unauthorized (the public simulated demo needs no token; for a token-protected server enter the bearer token in API access).";
     }
     throw new Error(message);
   }
@@ -196,12 +196,12 @@ function renderWorkflow(status) {
   }
   $("#evidenceList").innerHTML = `
     <div><dt>Outcome</dt><dd>${escapeHtml(verification?.outcome || "PENDING")}</dd></div>
-    <div><dt>SHA-256</dt><dd>${escapeHtml(latestAttempt?.artifact_sha256 || "â€”")}</dd></div>
+    <div><dt>SHA-256</dt><dd>${escapeHtml(latestAttempt?.artifact_sha256 || "—")}</dd></div>
     <div><dt>Token usage</dt><dd>${latestAttempt?.used_tokens ?? "unknown"}</dd></div>
-    <div><dt>Latency</dt><dd>${latestAttempt?.latency_ms == null ? "â€”" : latestAttempt.latency_ms + " ms"}</dd></div>`;
+    <div><dt>Latency</dt><dd>${latestAttempt?.latency_ms == null ? "—" : latestAttempt.latency_ms + " ms"}</dd></div>`;
   const agentCalls = status.agent_calls || [];
   $("#agentCalls").innerHTML = agentCalls.length ? agentCalls.map((call) => `
-    <div class="agent-call"><span><strong>${escapeHtml(call.role)}</strong> Â· ${escapeHtml(call.model_id)} Â· ${escapeHtml(call.status)}</span><span>${call.tokens == null ? "usage unknown" : call.tokens + " tokens"}</span></div>`).join("")
+    <div class="agent-call"><span><strong>${escapeHtml(call.role)}</strong> · ${escapeHtml(call.model_id)} · ${escapeHtml(call.status)}</span><span>${call.tokens == null ? "usage unknown" : call.tokens + " tokens"}</span></div>`).join("")
     : `<div class="agent-call">No reviewer-agent calls for this workflow.</div>`;
 
   if (["COMPLETED","FAILED","PARTIAL","CANCELLED","INTERRUPTED"].includes(status.status)) {
@@ -313,7 +313,7 @@ async function runBenchmark() {
       complete = comparison.complete;
       if (complete) {
         $("#benchmarkNotice").textContent = comparison.simulated
-          ? "SIMULATED FIXTURES â€” demonstrates controller flow only; it is not model-quality evidence."
+          ? "SIMULATED FIXTURES — demonstrates controller flow only; it is not model-quality evidence."
           : "Live provider observations. Candidate-call latency/tokens and reviewer-call overhead are reported separately; sample size is small.";
         window.__lastBenchmarkComparison = comparison;
         const manifest = comparison.manifest || {};
@@ -330,8 +330,8 @@ async function runBenchmark() {
             <div class="benchmark-stat"><span>Inconclusive</span><strong>${row.inconclusive}</strong></div>
             <div class="benchmark-stat"><span>Reviewer calls</span><strong>${row.reviewerCalls}</strong></div>
             <div class="benchmark-stat"><span>Reviewer tokens</span><strong>${row.reviewerTokens ?? "unknown"}</strong></div>
-            <div class="benchmark-stat"><span>Reviewer latency</span><strong>${row.reviewerLatencyMs == null ? "â€”" : row.reviewerLatencyMs + " ms"}</strong></div>
-            <div class="benchmark-stat"><span>Candidate avg latency</span><strong>${row.averageLatencyMs == null ? "â€”" : Math.round(row.averageLatencyMs) + " ms"}</strong></div>
+            <div class="benchmark-stat"><span>Reviewer latency</span><strong>${row.reviewerLatencyMs == null ? "—" : row.reviewerLatencyMs + " ms"}</strong></div>
+            <div class="benchmark-stat"><span>Candidate avg latency</span><strong>${row.averageLatencyMs == null ? "—" : Math.round(row.averageLatencyMs) + " ms"}</strong></div>
           </article>`).join("");
         await refreshBenchmarks();
         break;

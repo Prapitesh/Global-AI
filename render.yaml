@@ -38,8 +38,8 @@ services:
           property: password
       - key: GOVMESH_BIND_ADDRESS
         value: 0.0.0.0
-      - key: GOVMESH_API_TOKEN
-        generateValue: true
+      # The render-demo profile runs fixture-only, public, unauthenticated demo mode.
+      # Do not put real provider keys or Docker access on this service.
       - key: ENABLE_CLOUD_MODELS
         value: "false"
       - key: ENABLE_DOCKER_VERIFY

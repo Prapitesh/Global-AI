@@ -54,13 +54,13 @@ Source: `real-evidence-6tasks.json` (all 6 contracts: second-largest, palindrome
 6. RecoveryPolicy may allow one bounded reviewer + one retry.
 7. UI/JSON export exposes manifest, diagnostics, attempts, verification, hashes, events.
 
-## How to run
+## Live demo and how to run
+- Public simulated demo (no token required): `https://govmesh-ai-frontend.vercel.app/` (frontend) or `https://govmesh-ai-backend.onrender.com/` (Render UI). Free Render has no Ollama/Docker, so this deployment runs `live,production,render-demo` with `govmesh.fixture=true`; every run is labeled `SIMULATED DEMO` and demonstrates only the control plane/state machine/evidence export, not model quality.
+- Local real run (non-fixture): set `govmesh.fixture=false`, enable Docker (`docker pull eclipse-temurin:21-jdk`), configure local Ollama models (`llama3.2:3b`, `qwen2.5-coder:1.5b`), start the app with the `live` profile, and use the dashboard/API.
 ```powershell
 ./demo.ps1
-# open http://localhost:8090/
+# simulated demo profile: http://localhost:8090/
 ```
-Real local run (non-fixture): set `govmesh.fixture=false`, enable Docker, configure local Ollama models, run the app and use the dashboard/API.
-
 Demo video plan + trial-run checklist (what to record as real vs simulated, pre-flight setup, acceptance checks): [DEMO_VIDEO_SCRIPT.md](DEMO_VIDEO_SCRIPT.md).
 
 ## Evidence artifacts
@@ -76,6 +76,7 @@ Demo video plan + trial-run checklist (what to record as real vs simulated, pre-
 - Cost savings not claimed without dated pricing inputs and measured usage.
 - Simulated fixture evidence is labeled and separated from real runs.
 - Shared single-tenant MVP; production needs TLS, secret manager, distributed rate limits, independent security review.
+- Execution is sequential: one worker claims one workflow at a time and there are no parallel model calls; the queue holds up to 8 pending items. A 4-strategy comparison is 4 sequential runs on one task; the 6-task comparison is 6 tasks x 2 modes x 2 models x repetitions.
 
 ## References / inspiration (no copied code)
 - RouteLLM (Apache-2.0) — routing/baseline evaluation mindset.

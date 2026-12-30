@@ -1,4 +1,4 @@
-﻿# 3-5 Minute Demo Video Script + Trial-Run Checklist (GovMesh)
+# 3-5 Minute Demo Video Script + Trial-Run Checklist (GovMesh)
 
 ## Read this first: what is real vs simulated
 - **Real mode (record this for "actual working")**: local backend with `--spring.profiles.active=live`, local Ollama models, and Docker running `eclipse-temurin:21-jdk`. Diagnostics shows `MODE: LIVE` / fixture false, Docker available, image present. Runs are real generation + real isolated verification.
@@ -22,8 +22,10 @@
      ```
    - Open `http://localhost:8092/` and confirm in Benchmarks -> Diagnostics: fixture false, Docker enabled/available true, image present true.
 2. **Controlled recovery demo (fixture)**
-   - Run `java -jar target\global-ai-0.1.0.jar --spring.profiles.active=demo` on port 8090, or use the public Render/Vercel deployment with the bearer token pre-entered in **API access -> Bearer token** before recording.
-   - On Render/Vercel the backend requires the bearer token. Paste it before recording, keep the input masked, and never show the token in the video or description. For judges, make sure the submission explains how to access the demo (or use a tokenless simulated demo).
+   - Run `java -jar target\global-ai-0.1.0.jar --spring.profiles.active=demo` on port 8090, or open the public Render/Vercel simulated demo (tokenless; no bearer token is needed in `render-demo` fixture mode).
+   - If you instead run a token-protected local/production server, paste its bearer token in **API access -> Bearer token** before recording, keep it masked, and never show it in the video or description.
+3. **Concurrency for the demo**
+   - The system executes ONE workflow at a time (single worker loop; no parallel model calls). Keep to two models: `qwen2.5-coder:1.5b` (coder/generator) and `llama3.2:3b` (other model/reviewer). The 4-strategy comparison is 4 sequential runs; with max 3 reps a two-model comparison is ≤8 queued runs. Let each batch finish before starting the next; do not submit overlapping benchmarks on stage.
 3. **Clean stage**
    - Close notifications, bookmarks bar, unrelated tabs, terminals with secrets/logs, and any `.env`/DB password windows.
    - Set browser zoom to 110-125%, 1920x1080 or 1280x720, 16:9.
@@ -76,7 +78,7 @@ Say the perspective: "The verifier is the authority; the reviewer is advisory; e
 
 ### 3:45-4:20 Reliability, security, provenance
 - Mention security: bearer auth on API, loopback default, rate limits, 16 KiB body caps, Origin guard, sanitized errors, no secrets in evidence; production HSTS.
-- Mention provenance: `evidence-environment.json` (model/image digests, versions), `evidence-postgres-migration.json` (V1-V7 applied on postgres:17), tests `mvn test` (101 tests, 0 failures, 2 opt-in skipped at last run).
+- Mention provenance: `evidence-environment.json` (model/image digests, versions), `evidence-postgres-migration.json` (V1-V7 applied on postgres:17), tests `mvn test` (103 tests, 0 failures, 2 opt-in skipped at last run).
 - Show diagnostics evidence-boundary panel: simulated fixtures vs real provider/verifier vs calibration/profile observations are separated.
 
 ### 4:20-4:45 Limits and close

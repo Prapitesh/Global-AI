@@ -126,6 +126,48 @@ class ApiSecurityFilterTest {
     }
 
     @Test
+    void publicFixtureDemoAllowsRemoteRequestsWithoutTokenEvenWhenTokenEnvExists() throws Exception{
+        var f=new ApiSecurityFilter(TOKEN,false,false,"https://govmesh-ai-frontend.vercel.app",100,50,"",true,true,true);
+
+        var get=request("GET","/api/models");
+        get.setRemoteAddr("10.1.2.3");
+        get.removeHeader("Host");
+        get.addHeader("Host","govmesh-ai-backend.onrender.com");
+        var getChain=new MockFilterChain();
+        f.doFilter(get,new MockHttpServletResponse(),getChain);
+        assertNotNull(getChain.getRequest());
+        assertEquals("legacy",getChain.getRequest().getAttribute(ApiSecurityFilter.PRINCIPAL_ATTRIBUTE));
+        assertEquals("ADMIN",getChain.getRequest().getAttribute(ApiSecurityFilter.ROLE_ATTRIBUTE));
+
+        var post=request("POST","/api/workflows");
+        post.setRemoteAddr("10.1.2.3");
+        post.removeHeader("Host");
+        post.addHeader("Host","govmesh-ai-backend.onrender.com");
+        post.setContentType("application/json");
+        post.setContent("{}".getBytes(StandardCharsets.UTF_8));
+        var postChain=new MockFilterChain();
+        f.doFilter(post,new MockHttpServletResponse(),postChain);
+        assertNotNull(postChain.getRequest());
+    }
+
+    @Test
+    void publicDemoFlagFailsClosedUnlessFixtureAndAuthExplicitlyRelaxed() throws Exception{
+        assertThrows(IllegalStateException.class,()->new ApiSecurityFilter(TOKEN,false,false,"",100,50,"",true,true,false));
+        assertThrows(IllegalStateException.class,()->new ApiSecurityFilter(TOKEN,true,false,"",100,50,"",true,true,true));
+        assertThrows(IllegalStateException.class,()->new ApiSecurityFilter(TOKEN,false,false,"",100,50,"",false,true,true));
+
+        // Without the explicit public-demo flag, a configured token still protects remote requests.
+        var f=new ApiSecurityFilter(TOKEN,false,false,"",100,50,"",true,false,true);
+        var req=request("GET","/api/models");
+        req.setRemoteAddr("10.1.2.3");
+        var res=new MockHttpServletResponse();
+        var chain=new MockFilterChain();
+        f.doFilter(req,res,chain);
+        assertNull(chain.getRequest());
+        assertEquals(401,res.getStatus());
+    }
+
+    @Test
     void configuredCredentialsApplyRolesAndAttachAStableOwner() throws Exception{
         String operatorToken="abcdef0123456789abcdef0123456789";
         var f=new ApiSecurityFilter("",true,false,"",100,50,
