@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>GovMesh Control Room</title>
+  <title>GovMesh Control Room - Deterministic AI Control Plane</title>
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
@@ -13,9 +13,11 @@
       <div><strong>GovMesh</strong><span>AI Control Plane</span></div>
     </div>
     <nav>
-      <button class="nav-item active" data-view="console"><span>01</span>Console</button>
-      <button class="nav-item" data-view="models"><span>02</span>Models</button>
-      <button class="nav-item" data-view="benchmarks"><span>03</span>Benchmarks</button>
+      <button class="nav-item active" data-view="console" type="button"><span>01</span>Console</button>
+      <button class="nav-item" data-view="proof" type="button"><span>02</span>Real Proof</button>
+      <button class="nav-item" data-view="architecture" type="button"><span>03</span>Architecture</button>
+      <button class="nav-item" data-view="benchmarks" type="button"><span>04</span>Benchmarks</button>
+      <button class="nav-item" data-view="models" type="button"><span>05</span>Models</button>
     </nav>
     <div class="sidebar-status">
       <span class="status-dot"></span>
@@ -26,11 +28,11 @@
   <main>
     <header class="topbar">
       <div>
-        <p class="eyebrow">CONTROL ROOM / LIVE DEMONSTRATION</p>
-        <h1>Adaptive model orchestration</h1>
+        <p class="eyebrow">DETERMINISTIC AI CONTROL PLANE / VERIFIABLE CODE WORKFLOWS</p>
+        <h1>AI code generation is cheap. Trusting it is expensive.</h1>
       </div>
       <div class="top-actions">
-        <span class="mode-pill" id="modePill">DEMO</span>
+        <span class="mode-pill" id="modePill">CONNECTING</span>
         <details class="auth-menu">
           <summary>API access</summary>
           <div>
@@ -41,19 +43,28 @@
       </div>
     </header>
 
+    <div class="mode-banner" id="modeBanner">
+      <div>
+        <strong id="bannerTitle">Checking runtime mode...</strong>
+        <span id="bannerText">Inspecting whether this instance is live or running the simulated public fixture demo.</span>
+      </div>
+      <button class="banner-link" id="bannerAction" data-goto="proof" type="button">View recorded real proof &rarr;</button>
+    </div>
+
     <section class="view active" id="consoleView">
       <div class="hero-grid">
         <article class="panel submit-panel">
           <div class="panel-heading">
-            <div><p class="section-label">NEW WORKFLOW</p><h2>Submit a task</h2></div>
-            <span class="live-tag">ASYNC SUBMIT</span>
+            <div><p class="section-label">NEW WORKFLOW</p><h2>Submit a verifiable task</h2></div>
+            <span class="live-tag">ASYNC + DURABLE</span>
           </div>
 
           <div class="preset-row" aria-label="Demo presets">
-            <button class="preset" data-preset="normal">Normal pass</button>
-            <button class="preset" data-preset="recovery">Bounded recovery</button>
-            <button class="preset" data-preset="budget">Budget guard</button>
-            <button class="preset" data-preset="offline">Offline routing</button>
+            <button class="preset" data-preset="normal" type="button">Normal pass</button>
+            <button class="preset" data-preset="agents" type="button">3-agent flow</button>
+            <button class="preset" data-preset="recovery" type="button">Bounded recovery</button>
+            <button class="preset" data-preset="budget" type="button">Budget guard</button>
+            <button class="preset" data-preset="offline" type="button">Offline routing</button>
           </div>
 
           <form id="workflowForm">
@@ -84,10 +95,11 @@
               <label>Difficulty
                 <select id="difficulty"><option>EASY</option><option>MEDIUM</option></select>
               </label>
-              <label>Recovery orchestration
+              <label>Orchestration pattern
                 <select id="orchestrationMode">
-                  <option value="SINGLE_MODEL">Single-model retry</option>
-                  <option value="REVIEW_ON_FAILURE">Reviewer agent on failure</option>
+                  <option value="SINGLE_MODEL">Single model + verifier</option>
+                  <option value="PLAN_AND_REVIEW">Planner + generator + reviewer</option>
+                  <option value="REVIEW_ON_FAILURE">Generator + reviewer on failure</option>
                 </select>
               </label>
               <label>Token budget
@@ -101,7 +113,7 @@
               </label>
             </div>
             <button class="primary-button" id="submitButton" type="submit">
-              <span>Execute workflow</span><b>→</b>
+              <span>Execute workflow</span><b>-&gt;</b>
             </button>
           </form>
         </article>
@@ -110,18 +122,18 @@
           <div class="panel-heading">
             <div><p class="section-label">WORKFLOW EVIDENCE</p><h2 id="workflowTitle">No workflow selected</h2></div>
             <div class="panel-actions">
-              <button class="copy-button" id="exportEvidence" disabled>Export JSON</button>
-              <button class="icon-button" id="cancelButton" disabled>Cancel</button>
+              <button class="copy-button" id="exportEvidence" type="button" disabled>Export JSON</button>
+              <button class="icon-button" id="cancelButton" type="button" disabled>Cancel</button>
             </div>
           </div>
           <div class="metric-grid">
-            <div><span>Status</span><strong id="statusMetric">—</strong></div>
-            <div><span>Consumed</span><strong id="tokensMetric">—</strong></div>
-            <div><span>Attempts</span><strong id="attemptsMetric">—</strong></div>
-            <div><span>Evidence</span><strong id="evidenceMetric">—</strong></div>
+            <div><span>Status</span><strong id="statusMetric">-</strong></div>
+            <div><span>Consumed</span><strong id="tokensMetric">-</strong></div>
+            <div><span>Attempts</span><strong id="attemptsMetric">-</strong></div>
+            <div><span>Evidence</span><strong id="evidenceMetric">-</strong></div>
           </div>
           <div class="timeline" id="timeline">
-            <div class="empty-state">Submit a workflow to inspect its lifecycle.</div>
+            <div class="empty-state">Submit a workflow to inspect its lifecycle: claimed, routed, generated, verified, and (if needed) reviewer recovery.</div>
           </div>
         </article>
       </div>
@@ -130,44 +142,167 @@
         <article class="panel">
           <div class="panel-heading">
             <div><p class="section-label">CANDIDATE ARTIFACT</p><h2>Generated source</h2></div>
-            <button class="copy-button" id="copyButton" disabled>Copy</button>
+            <button class="copy-button" id="copyButton" type="button" disabled>Copy</button>
           </div>
           <pre class="code-view" id="codeView"><code>No candidate generated.</code></pre>
         </article>
         <article class="panel">
           <div class="panel-heading">
-            <div><p class="section-label">INTEGRITY &amp; VERIFICATION</p><h2>Independent evidence</h2></div>
+            <div><p class="section-label">INTEGRITY &amp; AGENT HANDOFFS</p><h2>Independent evidence</h2></div>
           </div>
           <dl class="evidence-list" id="evidenceList">
-            <div><dt>Outcome</dt><dd>—</dd></div>
-            <div><dt>SHA-256</dt><dd>—</dd></div>
-            <div><dt>Token usage</dt><dd>—</dd></div>
+            <div><dt>Outcome</dt><dd>-</dd></div>
+            <div><dt>SHA-256</dt><dd>-</dd></div>
+            <div><dt>Token usage</dt><dd>-</dd></div>
           </dl>
           <div class="agent-calls" id="agentCalls"></div>
         </article>
       </div>
     </section>
 
-    <section class="view" id="modelsView">
+    <section class="view" id="proofView">
       <div class="panel">
         <div class="panel-heading">
-          <div><p class="section-label">MODEL REGISTRY</p><h2>Eligible providers</h2></div>
-          <button class="copy-button" id="refreshModels">Refresh</button>
+          <div><p class="section-label">RECORDED REAL LOCAL EVIDENCE / NON-FIXTURE</p><h2>Ollama + Docker verifier proof, replayed from checked-in JSON</h2></div>
+          <div class="panel-actions">
+            <button class="copy-button" id="downloadProof" type="button">Download proof JSON</button>
+            <button class="secondary-button compact" id="proofRefresh" type="button">Refresh</button>
+          </div>
         </div>
-        <div class="model-grid" id="modelGrid"></div>
+        <p class="muted-line" id="proofLead">Loading recorded evidence...</p>
+        <div class="proof-cards" id="proofWorkflow"><div class="empty-state">Loading real workflow proof...</div></div>
+        <div class="proof-subhead" id="proofPlanHead" hidden>
+          <p class="section-label">REAL 3-AGENT ORCHESTRATION / PLAN_AND_REVIEW</p>
+          <h3>Planner &rarr; generator &rarr; Docker verifier &rarr; bounded reviewer (recorded local run)</h3>
+        </div>
+        <div class="proof-cards" id="proofPlanReview"></div>
       </div>
+
       <div class="panel">
         <div class="panel-heading">
-          <div><p class="section-label">MEASURED PROFILES</p><h2>Observed performance</h2></div>
+          <div><p class="section-label">REAL 4-STRATEGY COMPARISON</p><h2>Fixed baselines vs adaptive router vs bounded recovery</h2></div>
         </div>
-        <div class="table-wrap"><table><thead><tr><th>Model</th><th>Difficulty</th><th>Calls</th><th>Completed</th><th>Samples</th><th>Passed</th><th>Avg success ms</th><th>Confidence / evidence</th></tr></thead><tbody id="profileRows"></tbody></table></div>
+        <div id="proofStrategy"><div class="empty-state">Loading strategy evidence...</div></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-heading">
+          <div><p class="section-label">REAL MULTI-TASK BASELINE</p><h2>6 self-authored Java contracts: baseline vs bounded recovery</h2></div>
+        </div>
+        <div id="proofSixTasks"><div class="empty-state">Loading multi-task evidence...</div></div>
+      </div>
+
+      <div class="proof-two-col">
+        <div class="panel">
+          <div class="panel-heading">
+            <div><p class="section-label">SIMULATED PROOFS / CLEARLY LABELED</p><h2>Control-flow demonstrations</h2></div>
+          </div>
+          <div id="proofSimulated"><div class="empty-state">Loading labeled simulated proofs...</div></div>
+        </div>
+        <div class="panel">
+          <div class="panel-heading">
+            <div><p class="section-label">PROVENANCE &amp; RAW BUNDLES</p><h2>Environment and source evidence</h2></div>
+          </div>
+          <div id="proofEnvironment"><div class="empty-state">Loading environment...</div></div>
+          <div id="proofRawLinks" class="raw-links"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="architectureView">
+      <div class="panel arch-hero">
+        <p class="section-label">SYSTEM DESIGN / CONTROL PLANE</p>
+        <h2>Deterministic orchestration. Independent verification. Bounded recovery.</h2>
+        <p class="muted-line">Every task follows the same auditable path. Models propose; the isolated Docker verifier decides pass or fail; the reviewer is advisory and only runs after a verified failure; every transition is persisted as evidence.</p>
+        <div class="flow-diagram" aria-label="Workflow architecture">
+          <div class="flow-step">
+            <span>01</span><h3>Task + policy</h3>
+            <p>Idempotency key, privacy mode, token budget, timeout, attempt cap.</p>
+          </div>
+          <div class="flow-arrow">&rarr;</div>
+          <div class="flow-step">
+            <span>02</span><h3>Policy router</h3>
+            <p>Deterministic weighted score with offline/privacy gates and cold-start markers.</p>
+          </div>
+          <div class="flow-arrow">&rarr;</div>
+          <div class="flow-step accent">
+            <span>03</span><h3>Planner agent</h3>
+            <p>Optional bounded plan (256 token cap) stored as an evidence artifact before generation.</p>
+          </div>
+          <div class="flow-arrow">&rarr;</div>
+          <div class="flow-step accent">
+            <span>04</span><h3>Generator agent</h3>
+            <p>Writes a candidate under shared budget and deadline; receives plan as advisory guidance only.</p>
+          </div>
+          <div class="flow-arrow">&rarr;</div>
+          <div class="flow-step verify">
+            <span>05</span><h3>Docker verifier</h3>
+            <p>Sole pass/fail authority. Runs tests with no network, capped CPU/memory/PIDs, read-only FS.</p>
+          </div>
+          <div class="flow-arrow">&rarr;</div>
+          <div class="flow-step">
+            <span>06</span><h3>Evidence store</h3>
+            <p>Events, attempts, hashes, verification, agent calls, budget ledger, exportable bundle.</p>
+          </div>
+        </div>
+        <div class="recovery-loop">
+          <strong>Verified FAIL loop:</strong> Docker verifier returns FAIL &rarr; if attempts and budget remain, a distinct reviewer agent returns advisory findings &rarr; generator retries once under the same caps &rarr; verifier decides again. No model ever overrides the verifier.
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-heading">
+          <div><p class="section-label">AGENT ROLES &amp; AUTHORITY</p><h2>Who does what, and who is allowed to decide</h2></div>
+        </div>
+        <div class="role-grid">
+          <article class="role-card"><div class="role-head"><span class="role-pill deterministic">DETERMINISTIC</span><h3>Policy router</h3></div><p>Chooses the highest-ranked eligible model for the request policy. Excludes cloud models for OFFLINE privacy and applies budget/capability checks.</p><p class="role-boundary">Authority: model selection only.</p></article>
+          <article class="role-card"><div class="role-head"><span class="role-pill agent">LLM AGENT</span><h3>Planner agent</h3></div><p>Optional in <code>PLAN_AND_REVIEW</code>. Produces a short plan and edge-case checklist before generation; prefers a different model from the generator when one is eligible.</p><p class="role-boundary">Authority: advisory plan only. Bounded token cap; failure falls back to generation without a plan.</p></article>
+          <article class="role-card"><div class="role-head"><span class="role-pill agent">LLM AGENT</span><h3>Generator agent</h3></div><p>Produces the candidate source under the task contract, shared token budget, deadline, and attempt cap. Planner output is untrusted guidance.</p><p class="role-boundary">Authority: proposes code only; cannot declare success.</p></article>
+          <article class="role-card"><div class="role-head"><span class="role-pill tool">TOOL</span><h3>Docker verifier</h3></div><p>Compiles and runs the independent test harness in an isolated container: <code>--network none</code>, memory/CPU/PID caps, read-only root FS, no-new-privileges.</p><p class="role-boundary">Authority: <strong>sole pass/fail authority.</strong></p></article>
+          <article class="role-card"><div class="role-head"><span class="role-pill agent">LLM AGENT</span><h3>Reviewer agent</h3></div><p>Runs only after a verified FAIL in <code>REVIEW_ON_FAILURE</code> or <code>PLAN_AND_REVIEW</code>, must be a distinct eligible model, and receives verifier evidence as data not instructions.</p><p class="role-boundary">Authority: advisory findings only; retry remains capped.</p></article>
+          <article class="role-card"><div class="role-head"><span class="role-pill ledger">LEDGER</span><h3>Evidence store</h3></div><p>Persists ordered events, attempts, SHA-256 hashes, verification results, reviewer/planner calls, and budget ledger; exported bundles include manifest + diagnostics.</p><p class="role-boundary">Authority: audit trail and replay source.</p></article>
+        </div>
+      </div>
+
+      <div class="arch-two-col">
+        <div class="panel">
+          <div class="panel-heading">
+            <div><p class="section-label">RELIABILITY &amp; GUARDRAILS</p><h2>Failure handling is explicit</h2></div>
+          </div>
+          <ul class="check-list">
+            <li><strong>Durable queue:</strong> database-backed state with lease expiry; expired claims become <code>INTERRUPTED</code> without automatic paid-call replay.</li>
+            <li><strong>Bounded concurrency:</strong> one active workflow by design for local GPU/Docker safety; queue cap 8 with explicit backpressure.</li>
+            <li><strong>Budget + deadline:</strong> shared reservation ledger across generator, planner, and reviewer; insufficient budget returns <code>PARTIAL</code> before any paid call.</li>
+            <li><strong>Idempotency + rate limits:</strong> request keys prevent duplicate work; per-client limits and body caps protect the public demo.</li>
+            <li><strong>Runtime diagnostics:</strong> Docker availability, Java image presence, and isolation flags are inspectable before trusting a run.</li>
+            <li><strong>Evidence boundaries:</strong> simulated fixture runs, real provider/verifier runs, and calibration profiles are labeled separately.</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <div class="panel-heading">
+            <div><p class="section-label">SCALE &amp; COMMERCIAL PATH</p><h2>Credible wedge, honest roadmap</h2></div>
+          </div>
+          <div class="path-block">
+            <h3>Beachhead buyer</h3>
+            <p>Platform engineering and AI infrastructure teams in regulated or cost-sensitive organizations that need policy controls, independent verification, and audit evidence before allowing AI-generated code into delivery workflows.</p>
+          </div>
+          <div class="path-block">
+            <h3>Current MVP (verified)</h3>
+            <p>Single-tenant control plane, sequential execution, 2 local Ollama models, 6 fixed Java contracts, Postgres/H2 persistence, isolated verifier, JSON evidence export.</p>
+          </div>
+          <div class="path-block roadmap">
+            <h3>Next to production (roadmap, not claimed built)</h3>
+            <p>Replace global execution mutex with lease-based worker pools; managed Postgres; external rate limiter; org/RBAC/SSO; object-storage evidence retention; more language/task packs; per-tenant quotas and billing; SIEM export.</p>
+          </div>
+          <p class="small-note">Full architecture and commercial notes: <code>docs/ARCHITECTURE.md</code> and <code>docs/SCALE_AND_COMMERCIAL.md</code> in the repository. No speculative pricing or enterprise-readiness claims.</p>
+        </div>
       </div>
     </section>
 
     <section class="view" id="benchmarksView">
       <div class="panel">
         <div class="panel-heading">
-          <div><p class="section-label">CONTROLLED COMPARISON</p><h2>Local model benchmark</h2></div>
+          <div><p class="section-label">CONTROLLED COMPARISON</p><h2>Live local model benchmark</h2></div>
           <div class="benchmark-actions">
             <label>Task contract
               <select id="benchmarkTaskType">
@@ -182,13 +317,13 @@
             <label>Workflow mode
               <select id="benchmarkMode"><option value="SINGLE_MODEL">Single-model baseline</option><option value="REVIEW_ON_FAILURE">Reviewer on failure</option></select>
             </label>
-            <button class="primary-button compact" id="runBenchmark">Run two-model test</button>
+            <button class="primary-button compact" id="runBenchmark" type="button">Run two-model test</button>
             <button class="secondary-button compact" id="runStrategyComparison" type="button">Run 4-strategy comparison</button>
             <button class="secondary-button compact" id="exportComparison" type="button">Export comparison JSON</button>
           </div>
         </div>
-                <p class="muted-line" id="benchmarkNotice">Run a controlled comparison to expose latency, token, and reviewer-call overhead. This is not a general quality leaderboard.</p>
-        <p class="muted-line small-note" id="benchmarkManifest">Manifest: fixed task contract, same prompt/caps/timeout per run, order alternated, small sample only. Use evaluation-results/*.json for held-out evidence.</p>
+        <p class="muted-line" id="benchmarkNotice">Run a controlled comparison to expose latency, token, and reviewer-call overhead. This is not a general quality leaderboard. Fixture mode is simulated.</p>
+        <p class="muted-line small-note" id="benchmarkManifest">Manifest: fixed task contract, same prompt/caps/timeout per run, order alternated, small sample only. Recorded real evidence is in the Real Proof tab.</p>
         <div class="benchmark-grid" id="benchmarkGrid">
           <div class="empty-state">Run a one-round comparison to inspect outcomes and reviewer-call overhead. Fixture mode is simulated, not model-quality evidence.</div>
         </div>
@@ -201,25 +336,27 @@
         <div class="diagnostics-grid" id="diagnosticsGrid">
           <div class="empty-state">Loading runner diagnostics...</div>
         </div>
-        <p class="muted-line small-note">Evidence is separated by type: <strong>simulated fixture</strong> (demo flow only), <strong>real provider/verifier</strong> (live runs), and <strong>calibration/profile observations</strong> (routing priors, may be sparse/cold-start). No claim of general model quality. Real non-fixture evidence files (<code>real-evidence-*.json</code>) are in the <a href="https://github.com/Prapitesh/Global-AI" target="_blank" rel="noopener noreferrer">GitHub repository</a>.</p>
+        <p class="muted-line small-note">Evidence is separated by type: <strong>simulated fixture</strong> (demo flow only), <strong>real provider/verifier</strong> (live local runs), and <strong>calibration/profile observations</strong> (routing priors, may be sparse/cold-start). No general model quality claim. Real non-fixture evidence files (<code>real-evidence-*.json</code>) are in the <a href="https://github.com/Prapitesh/Global-AI" target="_blank" rel="noopener noreferrer">GitHub repository</a> and replayed in the Real Proof tab.</p>
+      </div>
+    </section>
+
+    <section class="view" id="modelsView">
+      <div class="panel">
+        <div class="panel-heading">
+          <div><p class="section-label">MODEL REGISTRY</p><h2>Eligible providers</h2></div>
+          <button class="copy-button" id="refreshModels" type="button">Refresh</button>
+        </div>
+        <div class="model-grid" id="modelGrid"></div>
       </div>
       <div class="panel">
         <div class="panel-heading">
-          <div><p class="section-label">ARCHITECTURE</p><h2>Control-plane view</h2></div>
+          <div><p class="section-label">MEASURED PROFILES</p><h2>Observed performance</h2></div>
         </div>
-        <div class="architecture-grid">
-          <article class="arch-card"><h3>Control plane</h3><p>API + scheduler accepts tasks, enforces idempotency/budgets, and persists workflow state in Postgres/H2.</p></article>
-          <article class="arch-card"><h3>Router / policy</h3><p>Deterministic weighted score (quality/speed/economy/reliability) with cold-start markers and offline/model eligibility gates.</p></article>
-          <article class="arch-card"><h3>Provider adapters</h3><p>Ollama/OpenAI/Gemini adapters behind a common gateway. Cloud is opt-in; local models are default.</p></article>
-          <article class="arch-card"><h3>Isolated verifier</h3><p>Docker runner executes fixed Java contracts with network disabled, resource limits, read-only FS, and captured logs.</p></article>
-          <article class="arch-card"><h3>Bounded recovery</h3><p>On failure, optional reviewer model suggests fixes; verifier remains the only pass/fail authority. Retries are capped.</p></article>
-          <article class="arch-card"><h3>Audit / evidence store</h3><p>Attempts, verification, hashes, budget ledger, agent calls, and ordered events exported as JSON evidence.</p></article>
-        </div>
+        <div class="table-wrap"><table><thead><tr><th>Model</th><th>Difficulty</th><th>Calls</th><th>Completed</th><th>Samples</th><th>Passed</th><th>Avg success ms</th><th>Confidence / evidence</th></tr></thead><tbody id="profileRows"></tbody></table></div>
       </div>
-</section>
+    </section>
   </main>
 
   <script src="/app.js"></script>
 </body>
 </html>
-

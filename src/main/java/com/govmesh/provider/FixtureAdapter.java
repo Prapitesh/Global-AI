@@ -2,6 +2,11 @@ package com.govmesh.provider;
 import org.springframework.stereotype.Component;
 @Component
 public class FixtureAdapter {
+    public ModelGateway.Reply plan(String prompt,int cap) throws Exception {
+        if(prompt.contains("FIXTURE_PLAN_ERROR"))throw new IllegalStateException("SIMULATED planner provider failure");
+        return new ModelGateway.Reply("SIMULATED_PLAN: 1) restate contract edge cases; 2) implement the smallest correct solution; 3) let the independent verifier decide.",Math.min(cap,80),1);
+    }
+
     public ModelGateway.Reply review(String prompt,int cap) throws Exception {
         if(prompt.contains("FIXTURE_REVIEW_ERROR"))throw new IllegalStateException("SIMULATED reviewer provider failure");
         return new ModelGateway.Reply("SIMULATED_REVIEW: Recheck duplicate values, negative inputs, and the required exception case against the independent harness.",Math.min(cap,100),1);

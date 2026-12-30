@@ -109,6 +109,21 @@ public class WorkflowPersistenceService {
         repo.startAgentCall(callId,id,role,modelId,details);
         repo.event(id,"AGENT_REVIEW_STARTED",details);
     }
+    @Transactional public void beginPlannerCall(String id,String callId,String modelId,int reservation,String details){
+        requireOwner(id);
+        if(repo.budget(id).reserved()!=0)throw new IllegalStateException("A resource reservation is already active");
+        repo.reserve(id,reservation);
+        repo.startAgentCall(callId,id,"PLANNER",modelId,details);
+        repo.event(id,"AGENT_PLAN_STARTED",details);
+    }
+    @Transactional public void finishPlannerCall(String id,String callId,int consumed,String status,ModelGateway.Reply reply,Long latencyMs,String details){
+        requireOwner(id);
+        repo.reconcile(id,consumed);
+        repo.finishAgentCall(callId,status,reply==null?null:reply.tokens(),reply==null?null:reply.inputTokens(),
+                reply==null?null:reply.outputTokens(),reply==null?null:reply.estimatedCostUsd(),
+                reply==null?null:reply.pricingAsOf(),latencyMs,details);
+        repo.event(id,status.equals("COMPLETED")?"AGENT_PLAN":"AGENT_PLAN_ERROR",details);
+    }
     @Transactional public void finishAuxiliaryCall(String id,String callId,int consumed,String status,ModelGateway.Reply reply,Long latencyMs,String details){
         requireOwner(id);
         repo.reconcile(id,consumed);

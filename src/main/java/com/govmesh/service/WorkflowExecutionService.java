@@ -22,6 +22,8 @@ public class WorkflowExecutionService {
     private final boolean fixture;
     private static final int REVIEW_OUTPUT_LIMIT=512;
     private static final int MAX_REVIEW_FEEDBACK_CHARS=1200;
+    private static final int PLAN_OUTPUT_LIMIT=256;
+    private static final int MAX_PLAN_FEEDBACK_CHARS=1000;
 
     public WorkflowExecutionService(WorkflowPersistenceService persistence,ModelGateway gateway,Verifier verifier,ModelRouter router,
                                     ResourceBudgetService budget,RecoveryPolicy recovery,@Value("${govmesh.fixture}") boolean fixture){
@@ -31,13 +33,20 @@ public class WorkflowExecutionService {
 
     // Deliberately NOT transactional: model calls and container execution can take seconds.
     public void execute(String id,TaskRequest request,long deadline,String forcedModel){
-        String previous="",feedback="";
+        String previous="",feedback="",plan="";
         int consumed=0;
+        if(request.orchestrationMode()==OrchestrationMode.PLAN_AND_REVIEW){
+            var planned=planTask(id,request,deadline);
+            consumed=planned.consumed();
+            plan=planned.plan()==null?"":planned.plan();
+            if(stopIfCancelled(id,"Cancelled after planner agent"))return;
+            if(consumed>request.maxTokens()){persistence.terminal(id,WorkflowStatus.PARTIAL,"Planner reported usage above remaining token budget");return;}
+        }
         for(int attempt=1;attempt<=request.maxAttempts();attempt++){
             if(stopIfCancelled(id,"Cancelled"))return;
             int remaining=budget.remainingMillis(deadline);
             if(remaining<1000){persistence.terminal(id,WorkflowStatus.PARTIAL,"Deadline exhausted");return;}
-            String prompt=request.prompt()+"\n"+feedback;
+            String prompt=request.prompt()+"\n"+(plan.isBlank()?"":"Planner agent plan (advisory; verify against tests):\n"+plan+"\n")+feedback;
             int reservation=budget.estimateReservation(prompt);
             if(!budget.canReserve(request.maxTokens(),consumed,reservation)){
                 persistence.terminal(id,WorkflowStatus.PARTIAL,"Insufficient token budget before provider call");return;
@@ -81,7 +90,7 @@ public class WorkflowExecutionService {
             if(outcome!=VerificationOutcome.FAIL){persistence.terminal(id,WorkflowStatus.PARTIAL,outcome+": "+result.evidence());return;}
             feedback=recovery.verificationFeedback(result);
             persistence.state(id,WorkflowStatus.RECOVERING);
-            if(request.orchestrationMode()==OrchestrationMode.REVIEW_ON_FAILURE){
+            if(request.orchestrationMode()!=OrchestrationMode.SINGLE_MODEL){
                 if(attempt>=request.maxAttempts()){
                     persistence.event(id,"AGENT_REVIEW_SKIPPED","Attempt limit reached; reviewer feedback could not be used by a recovery attempt");
                 }else{
@@ -97,6 +106,53 @@ public class WorkflowExecutionService {
             }
         }
         if(!stopIfCancelled(id,"Cancelled"))persistence.terminal(id,WorkflowStatus.FAILED,"Attempt limit reached");
+    }
+
+    private record PlanResult(int consumed,String plan){}
+
+    /**
+     * Optional bounded planner agent. The planner runs once before generation, must be budgeted,
+     * and its plan is advisory only: the generator receives it as untrusted guidance and the
+     * independent Docker verifier remains the pass/fail authority. If another eligible model
+     * exists, the planner prefers a different model from the likely generator.
+     */
+    private PlanResult planTask(String id,TaskRequest request,long deadline){
+        if(stopIfCancelled(id,"Cancelled before planner agent"))return new PlanResult(0,null);
+        var candidates=gateway.models();
+        var generatorDecision=router.select(candidates,request,null);
+        if(generatorDecision.isEmpty())return new PlanResult(0,null);
+        var plannerDecision=router.select(candidates,request,generatorDecision.get().model().id()).orElse(generatorDecision.get());
+        var planner=plannerDecision.model();
+        int remaining=budget.remainingMillis(deadline);
+        if(remaining<1000){
+            persistence.event(id,"AGENT_PLAN_SKIPPED","Insufficient deadline for planner agent; proceeding without plan");
+            return new PlanResult(0,null);
+        }
+        String prompt="Create a concise implementation plan before coding. Task request:\n"+request.prompt();
+        int reservation=budget.estimateReservation(prompt);
+        if(!budget.canReserve(request.maxTokens(),0,reservation)){
+            persistence.event(id,"AGENT_PLAN_SKIPPED","Insufficient token budget for planner agent; proceeding without plan");
+            return new PlanResult(0,null);
+        }
+        String callId=UUID.randomUUID().toString();
+        persistence.beginPlannerCall(id,callId,planner.id(),reservation,
+                "planner="+planner.id()+"; generatorHint="+generatorDecision.get().model().id()+"; "+plannerDecision.detail());
+        ModelGateway.Reply reply;
+        long start=System.nanoTime();
+        try{
+            reply=gateway.plan(planner,request.taskType(),prompt,PLAN_OUTPUT_LIMIT,remaining);
+        }catch(Exception error){
+            long latencyMs=(System.nanoTime()-start)/1_000_000;
+            int consumed=budget.reconcile(0,null,reservation);
+            persistence.finishPlannerCall(id,callId,consumed,"PROVIDER_ERROR",null,latencyMs,
+                    "provider error="+error.getClass().getSimpleName()+"; usage unknown, reservation charged conservatively; proceeding without plan");
+            return new PlanResult(consumed,null);
+        }
+        int consumed=budget.reconcile(0,reply.tokens(),reservation);
+        String plan=reply.code()==null?"":reply.code().strip();
+        if(plan.length()>MAX_PLAN_FEEDBACK_CHARS)plan=plan.substring(0,MAX_PLAN_FEEDBACK_CHARS);
+        persistence.finishPlannerCall(id,callId,consumed,"COMPLETED",reply,reply.latencyMs(),plan.isBlank()?"empty plan":"plan="+plan);
+        return new PlanResult(consumed,plan.isBlank()?null:plan);
     }
 
     private record ReviewResult(int consumed,String feedback){}

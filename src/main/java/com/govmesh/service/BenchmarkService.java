@@ -18,6 +18,7 @@ public class BenchmarkService {
         return submit(request,"legacy");
     }
     public String submit(BenchmarkRequest request,String owner){
+        if(request.orchestrationMode()==OrchestrationMode.PLAN_AND_REVIEW)throw new IllegalArgumentException("PLAN_AND_REVIEW is for single workflows; benchmarks support SINGLE_MODEL and REVIEW_ON_FAILURE");
         var task=TaskContract.require(request.taskType());
         var eligible=gateway.models().stream().filter(m->m.local()&&m.enabled()).map(ModelGateway.Model::id).toList();
         if(new HashSet<>(request.modelIds()).size()!=2||!eligible.containsAll(request.modelIds()))throw new IllegalArgumentException("Choose two distinct enabled local models");

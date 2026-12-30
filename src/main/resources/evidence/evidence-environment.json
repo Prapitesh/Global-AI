@@ -1,0 +1,33 @@
+{
+  "exported_at": "2026-12-29T20:28:38.080966+05:30",
+  "evidence_type": "ENVIRONMENT_MANIFEST",
+  "git_commit": "n/a (not a git repo in workspace)",
+  "os": "Microsoft Windows 11 Home Single Language",
+  "java": "OpenJDK 21.0.12.1 LTS (Eclipse Adoptium)",
+  "maven": "Maven (system install; see mvn -v)",
+  "docker_server": "29.8.0",
+  "ollama_version": "0.40.26",
+  "models": [
+    {
+      "name": "qwen2.5-coder:1.5b",
+      "digest": "d7372fd828518a4d38b1eb196c673c31a85f2ed302b3d1e406c4c2d1b64a0668",
+      "size": 986062089,
+      "role": "local coder (configured as OLLAMA_CODER_MODEL)"
+    },
+    {
+      "name": "llama3.2:3b",
+      "digest": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72",
+      "size": 2019393189,
+      "role": "local general (configured as OLLAMA_MODEL)"
+    }
+  ],
+  "images": {
+    "eclipse-temurin:21-jdk": "sha256:a23dfdaf46f0fed2a5332565fe504fc02cfe0149ca68f6a58722ab96020cf68d",
+    "postgres:17": "sha256:1b1eb5b6a5814539681da4115da7c68dba070af277f94e0a771b05d3b2ff4b3a"
+  },
+  "notes": [
+    "Real non-fixture runs used local Ollama + Docker verifier (eclipse-temurin:21-jdk) with network=none.",
+    "Postgres migration evidence was collected on postgres:17 container.",
+    "No cloud model API keys were required for the recorded local evidence."
+  ]
+}

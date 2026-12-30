@@ -1,0 +1,133 @@
+﻿{
+    "exported_at":  "2026-12-29T12:42:48.8382647+05:30",
+    "evidence_type":  "WORKFLOW_RUN_EVIDENCE",
+    "workflow_id":  "88300ff0-a8e1-4e2d-b953-7dd3f108cee0",
+    "manifest":  {
+                     "task_type":  null,
+                     "docker_available":  true,
+                     "note":  "Real local Ollama + Docker verifier run (non-fixture).",
+                     "runner_image":  "eclipse-temurin:21-jdk",
+                     "system":  "GovMesh",
+                     "mode":  "REAL_PROVIDER_OR_LOCAL",
+                     "orchestration_mode":  null
+                 },
+    "diagnostics":  {
+                        "fixtureMode":  false,
+                        "dockerEnabled":  true,
+                        "dockerCommand":  "docker",
+                        "javaImage":  "eclipse-temurin:21-jdk",
+                        "dockerAvailable":  true,
+                        "javaImagePresent":  true,
+                        "networkIsolation":  true,
+                        "executionLimits":  "network=none, memory=256m, cpus=1, pids=64, nofile=256, read-only rootfs, no-new-privileges, cap-drop=ALL, tmpfs /tmp 32m, timeout\u003c=20s",
+                        "notes":  {
+                                      "verifier":  "Fixed-contract Java verifier; not proof of arbitrary-code safety.",
+                                      "evidence":  "Separate simulated fixture evidence from real provider/verifier evidence."
+                                  }
+                    },
+    "workflow":  {
+                     "id":  "88300ff0-a8e1-4e2d-b953-7dd3f108cee0",
+                     "idem_key":  "real-evidence-003",
+                     "status":  "COMPLETED",
+                     "created_at":  "2026-12-29T07:12:25.802+00:00",
+                     "cancelled":  false,
+                     "result_text":  "```java\npublic class Candidate {\n    public static long sum(int[] a) {\n        if (a == null) {\n            throw new IllegalArgumentException(\"Array cannot be null\");\n        }\n        long sum = 0;\n        for (int num : a) {\n            sum += num;\n        }\n        return sum;\n    }\n}\n```",
+                     "budget":  {
+                                    "workflow_id":  "88300ff0-a8e1-4e2d-b953-7dd3f108cee0",
+                                    "max_tokens":  3000,
+                                    "reserved":  0,
+                                    "consumed":  158
+                                },
+                     "attempts":  [
+                                      {
+                                          "id":  "4612912c-0b8b-4f31-aff9-04a794a73f58",
+                                          "workflow_id":  "88300ff0-a8e1-4e2d-b953-7dd3f108cee0",
+                                          "attempt_no":  1,
+                                          "model_id":  "ollama-coder",
+                                          "status":  "PASS",
+                                          "latency_ms":  6750,
+                                          "used_tokens":  158,
+                                          "input_tokens":  89,
+                                          "output_tokens":  69,
+                                          "estimated_cost_usd":  null,
+                                          "pricing_as_of":  null,
+                                          "candidate":  "```java\npublic class Candidate {\n    public static long sum(int[] a) {\n        if (a == null) {\n            throw new IllegalArgumentException(\"Array cannot be null\");\n        }\n        long sum = 0;\n        for (int num : a) {\n            sum += num;\n        }\n        return sum;\n    }\n}\n```",
+                                          "artifact_sha256":  "208449867cb7a758579d365e2059ac785623d2f6aa9cca425c77c57dca97d093"
+                                      }
+                                  ],
+                     "verification":  [
+                                          {
+                                              "id":  "6930cb66-b50c-4a39-8cdc-e569f19df7d6",
+                                              "attempt_id":  "4612912c-0b8b-4f31-aff9-04a794a73f58",
+                                              "outcome":  "PASS",
+                                              "evidence":  "Independent test harness passed 108/108",
+                                              "created_at":  "2026-12-29T07:12:34.658+00:00"
+                                          }
+                                      ],
+                     "agent_calls":  [
+
+                                     ],
+                     "simulated":  false
+                 },
+    "trace":  {
+                  "value":  [
+                                {
+                                    "id":  10,
+                                    "workflow_id":  "88300ff0-a8e1-4e2d-b953-7dd3f108cee0",
+                                    "event_type":  "RECEIVED",
+                                    "details":  "Live contract; orchestrationMode=SINGLE_MODEL",
+                                    "created_at":  "2026-12-29T07:12:25.802+00:00"
+                                },
+                                {
+                                    "id":  11,
+                                    "workflow_id":  "88300ff0-a8e1-4e2d-b953-7dd3f108cee0",
+                                    "event_type":  "CLAIMED",
+                                    "details":  "Durable queue claimed",
+                                    "created_at":  "2026-12-29T07:12:25.856+00:00"
+                                },
+                                {
+                                    "id":  12,
+                                    "workflow_id":  "88300ff0-a8e1-4e2d-b953-7dd3f108cee0",
+                                    "event_type":  "ROUTING",
+                                    "details":  "ollama-coder=0.500 [Q=0.500 S=0.500 E=0.500 R=0.500 samples=0 calls=0 completed=0 cost=unknown]; ollama=0.310 [Q=0.333 S=0.154 E=0.500 R=0.667 samples=1 calls=1 completed=1 cost=unknown]; openai excluded=unavailable; gemini excluded=unavailable; preference=SPEED weights=Q=.25,S=.50,E=.10,R=.15; selected=ollama-coder; selected highest-ranked eligible model; ties break by stable model ID; E is neutral because comparable model prices are unavailable",
+                                    "created_at":  "2026-12-29T07:12:25.902+00:00"
+                                },
+                                {
+                                    "id":  13,
+                                    "workflow_id":  "88300ff0-a8e1-4e2d-b953-7dd3f108cee0",
+                                    "event_type":  "ROUTED",
+                                    "details":  "ROUTED",
+                                    "created_at":  "2026-12-29T07:12:25.902+00:00"
+                                },
+                                {
+                                    "id":  14,
+                                    "workflow_id":  "88300ff0-a8e1-4e2d-b953-7dd3f108cee0",
+                                    "event_type":  "RUNNING",
+                                    "details":  "RUNNING",
+                                    "created_at":  "2026-12-29T07:12:25.902+00:00"
+                                },
+                                {
+                                    "id":  15,
+                                    "workflow_id":  "88300ff0-a8e1-4e2d-b953-7dd3f108cee0",
+                                    "event_type":  "VERIFYING",
+                                    "details":  "VERIFYING",
+                                    "created_at":  "2026-12-29T07:12:32.661+00:00"
+                                },
+                                {
+                                    "id":  16,
+                                    "workflow_id":  "88300ff0-a8e1-4e2d-b953-7dd3f108cee0",
+                                    "event_type":  "VERIFICATION",
+                                    "details":  "PASS: Independent test harness passed 108/108",
+                                    "created_at":  "2026-12-29T07:12:34.658+00:00"
+                                },
+                                {
+                                    "id":  17,
+                                    "workflow_id":  "88300ff0-a8e1-4e2d-b953-7dd3f108cee0",
+                                    "event_type":  "COMPLETED",
+                                    "details":  "```java\npublic class Candidate {\n    public static long sum(int[] a) {\n        if (a == null) {\n            throw new IllegalArgumentException(\"Array cannot be null\");\n        }\n        long sum = 0;\n        for (int num : a) {\n            sum += num;\n        }\n        return sum;\n    }\n}\n```",
+                                    "created_at":  "2026-12-29T07:12:34.663+00:00"
+                                }
+                            ],
+                  "Count":  8
+              }
+}

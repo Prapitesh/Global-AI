@@ -1,0 +1,224 @@
+﻿{
+    "exported_at":  "2026-12-29T20:27:06.9847950+05:30",
+    "evidence_type":  "CONTROLLED_RECOVERY_DEMO",
+    "purpose":  "Controlled/simulated demonstration that a first attempt fails, reviewer is called, and a subsequent independently verified attempt passes. This is fixture-mode evidence, not real-model quality evidence.",
+    "manifest":  {
+                     "mode":  "FIXTURE_SIMULATED",
+                     "task_type":  null,
+                     "orchestration_mode":  null,
+                     "note":  "Simulated provider/verifier. Demonstrates bounded recovery control flow only.",
+                     "system":  "GovMesh"
+                 },
+    "diagnostics":  {
+                        "fixtureMode":  true,
+                        "dockerEnabled":  true,
+                        "dockerCommand":  "docker",
+                        "javaImage":  "eclipse-temurin:21-jdk",
+                        "dockerAvailable":  true,
+                        "javaImagePresent":  true,
+                        "networkIsolation":  true,
+                        "executionLimits":  "network=none, memory=256m, cpus=1, pids=64, nofile=256, read-only rootfs, no-new-privileges, cap-drop=ALL, tmpfs /tmp 32m, timeout\u003c=20s",
+                        "notes":  {
+                                      "verifier":  "Fixed-contract Java verifier; not proof of arbitrary-code safety.",
+                                      "evidence":  "Separate simulated fixture evidence from real provider/verifier evidence.",
+                                      "mode":  "Fixture mode uses simulated outcomes; do not treat as model-quality evidence."
+                                  }
+                    },
+    "workflow":  {
+                     "id":  "f152cfc7-1a8c-4bdc-a5d8-e2628bbbaea3",
+                     "idem_key":  "controlled-recovery-demo-001",
+                     "status":  "COMPLETED",
+                     "created_at":  "2026-12-29T14:56:33.061+00:00",
+                     "cancelled":  false,
+                     "result_text":  "FIXTURE_VALID",
+                     "budget":  {
+                                    "workflow_id":  "f152cfc7-1a8c-4bdc-a5d8-e2628bbbaea3",
+                                    "max_tokens":  5000,
+                                    "reserved":  0,
+                                    "consumed":  300
+                                },
+                     "attempts":  [
+                                      {
+                                          "id":  "cad58df2-279d-4793-ac85-c8ab7e2d02f2",
+                                          "workflow_id":  "f152cfc7-1a8c-4bdc-a5d8-e2628bbbaea3",
+                                          "attempt_no":  1,
+                                          "model_id":  "ollama",
+                                          "status":  "FAIL",
+                                          "latency_ms":  1,
+                                          "used_tokens":  100,
+                                          "input_tokens":  null,
+                                          "output_tokens":  null,
+                                          "estimated_cost_usd":  null,
+                                          "pricing_as_of":  null,
+                                          "candidate":  "FIXTURE_INVALID",
+                                          "artifact_sha256":  "f848d184af232f283554d4dcf3b994078fd04f5efff5118ac7f31e97ef9c0cea"
+                                      },
+                                      {
+                                          "id":  "f60a2a5d-2ba7-4a8b-9a2d-f724d64411fb",
+                                          "workflow_id":  "f152cfc7-1a8c-4bdc-a5d8-e2628bbbaea3",
+                                          "attempt_no":  2,
+                                          "model_id":  "ollama-coder",
+                                          "status":  "PASS",
+                                          "latency_ms":  1,
+                                          "used_tokens":  100,
+                                          "input_tokens":  null,
+                                          "output_tokens":  null,
+                                          "estimated_cost_usd":  null,
+                                          "pricing_as_of":  null,
+                                          "candidate":  "FIXTURE_VALID",
+                                          "artifact_sha256":  "42b8130eaf26d4c9cdf88ad82ccbc836ba68b02a3bb0714fccdb7eed4071e05f"
+                                      }
+                                  ],
+                     "verification":  [
+                                          {
+                                              "id":  "79ddf032-62f7-40e8-a76c-a6fc6c279bb8",
+                                              "attempt_id":  "cad58df2-279d-4793-ac85-c8ab7e2d02f2",
+                                              "outcome":  "FAIL",
+                                              "evidence":  "SIMULATED invalid candidate",
+                                              "created_at":  "2026-12-29T14:56:33.140+00:00"
+                                          },
+                                          {
+                                              "id":  "fb9c5c64-8794-4b08-b48c-d004f0ff7ea4",
+                                              "attempt_id":  "f60a2a5d-2ba7-4a8b-9a2d-f724d64411fb",
+                                              "outcome":  "PASS",
+                                              "evidence":  "SIMULATED fixture outcome (not actual code execution)",
+                                              "created_at":  "2026-12-29T14:56:33.181+00:00"
+                                          }
+                                      ],
+                     "agent_calls":  [
+                                         {
+                                             "id":  "728dc9f2-8d0b-4c6f-97d9-587c42e23a2f",
+                                             "workflow_id":  "f152cfc7-1a8c-4bdc-a5d8-e2628bbbaea3",
+                                             "role":  "REVIEWER",
+                                             "model_id":  "ollama-coder",
+                                             "status":  "COMPLETED",
+                                             "tokens":  100,
+                                             "input_tokens":  null,
+                                             "output_tokens":  null,
+                                             "estimated_cost_usd":  null,
+                                             "pricing_as_of":  null,
+                                             "latency_ms":  1,
+                                             "details":  "feedback=SIMULATED_REVIEW: Recheck duplicate values, negative inputs, and the required exception case against the independent harness.",
+                                             "created_at":  "2026-12-29T14:56:33.154+00:00"
+                                         }
+                                     ],
+                     "simulated":  true
+                 },
+    "trace":  {
+                  "value":  [
+                                {
+                                    "id":  1,
+                                    "workflow_id":  "f152cfc7-1a8c-4bdc-a5d8-e2628bbbaea3",
+                                    "event_type":  "RECEIVED",
+                                    "details":  "SIMULATED demo contract; orchestrationMode=REVIEW_ON_FAILURE",
+                                    "created_at":  "2026-12-29T14:56:33.061+00:00"
+                                },
+                                {
+                                    "id":  2,
+                                    "workflow_id":  "f152cfc7-1a8c-4bdc-a5d8-e2628bbbaea3",
+                                    "event_type":  "CLAIMED",
+                                    "details":  "Durable queue claimed",
+                                    "created_at":  "2026-12-29T14:56:33.087+00:00"
+                                },
+                                {
+                                    "id":  3,
+                                    "workflow_id":  "f152cfc7-1a8c-4bdc-a5d8-e2628bbbaea3",
+                                    "event_type":  "ROUTING",
+                                    "details":  "ollama=0.500 [Q=0.500 S=0.500 E=0.500 R=0.500 samples=0 calls=0 completed=0 cost=unknown]; ollama-coder=0.500 [Q=0.500 S=0.500 E=0.500 R=0.500 samples=0 calls=0 completed=0 cost=unknown]; openai excluded=offline privacy; gemini excluded=offline privacy; preference=QUALITY weights=Q=.60,S=.10,E=.10,R=.20; selected=ollama; selected highest-ranked eligible model; ties break by stable model ID; E is neutral because comparable model prices are unavailable",
+                                    "created_at":  "2026-12-29T14:56:33.106+00:00"
+                                },
+                                {
+                                    "id":  4,
+                                    "workflow_id":  "f152cfc7-1a8c-4bdc-a5d8-e2628bbbaea3",
+                                    "event_type":  "ROUTED",
+                                    "details":  "ROUTED",
+                                    "created_at":  "2026-12-29T14:56:33.106+00:00"
+                                },
+                                {
+                                    "id":  5,
+                                    "workflow_id":  "f152cfc7-1a8c-4bdc-a5d8-e2628bbbaea3",
+                                    "event_type":  "RUNNING",
+                                    "details":  "RUNNING",
+                                    "created_at":  "2026-12-29T14:56:33.106+00:00"
+                                },
+                                {
+                                    "id":  6,
+                                    "workflow_id":  "f152cfc7-1a8c-4bdc-a5d8-e2628bbbaea3",
+                                    "event_type":  "VERIFYING",
+                                    "details":  "VERIFYING",
+                                    "created_at":  "2026-12-29T14:56:33.132+00:00"
+                                },
+                                {
+                                    "id":  7,
+                                    "workflow_id":  "f152cfc7-1a8c-4bdc-a5d8-e2628bbbaea3",
+                                    "event_type":  "VERIFICATION",
+                                    "details":  "FAIL: SIMULATED invalid candidate",
+                                    "created_at":  "2026-12-29T14:56:33.140+00:00"
+                                },
+                                {
+                                    "id":  8,
+                                    "workflow_id":  "f152cfc7-1a8c-4bdc-a5d8-e2628bbbaea3",
+                                    "event_type":  "RECOVERING",
+                                    "details":  "RECOVERING",
+                                    "created_at":  "2026-12-29T14:56:33.148+00:00"
+                                },
+                                {
+                                    "id":  9,
+                                    "workflow_id":  "f152cfc7-1a8c-4bdc-a5d8-e2628bbbaea3",
+                                    "event_type":  "AGENT_REVIEW_STARTED",
+                                    "details":  "reviewer=ollama-coder; generator=ollama; ollama-coder=0.500 [Q=0.500 S=0.500 E=0.500 R=0.500 samples=0 calls=0 completed=0 cost=unknown]; ollama=0.483 [Q=0.333 S=1.000 E=0.500 R=0.667 samples=1 calls=1 completed=1 cost=unknown]; openai excluded=offline privacy; gemini excluded=offline privacy; preference=QUALITY weights=Q=.60,S=.10,E=.10,R=.20; selected=ollama-coder; previous eligible model excluded for recovery diversity; E is neutral because comparable model prices are unavailable",
+                                    "created_at":  "2026-12-29T14:56:33.154+00:00"
+                                },
+                                {
+                                    "id":  10,
+                                    "workflow_id":  "f152cfc7-1a8c-4bdc-a5d8-e2628bbbaea3",
+                                    "event_type":  "AGENT_REVIEW",
+                                    "details":  "feedback=SIMULATED_REVIEW: Recheck duplicate values, negative inputs, and the required exception case against the independent harness.",
+                                    "created_at":  "2026-12-29T14:56:33.162+00:00"
+                                },
+                                {
+                                    "id":  11,
+                                    "workflow_id":  "f152cfc7-1a8c-4bdc-a5d8-e2628bbbaea3",
+                                    "event_type":  "ROUTING",
+                                    "details":  "ollama-coder=0.500 [Q=0.500 S=0.500 E=0.500 R=0.500 samples=0 calls=0 completed=0 cost=unknown]; ollama=0.483 [Q=0.333 S=1.000 E=0.500 R=0.667 samples=1 calls=1 completed=1 cost=unknown]; openai excluded=offline privacy; gemini excluded=offline privacy; preference=QUALITY weights=Q=.60,S=.10,E=.10,R=.20; selected=ollama-coder; previous eligible model excluded for recovery diversity; E is neutral because comparable model prices are unavailable",
+                                    "created_at":  "2026-12-29T14:56:33.172+00:00"
+                                },
+                                {
+                                    "id":  12,
+                                    "workflow_id":  "f152cfc7-1a8c-4bdc-a5d8-e2628bbbaea3",
+                                    "event_type":  "ROUTED",
+                                    "details":  "ROUTED",
+                                    "created_at":  "2026-12-29T14:56:33.172+00:00"
+                                },
+                                {
+                                    "id":  13,
+                                    "workflow_id":  "f152cfc7-1a8c-4bdc-a5d8-e2628bbbaea3",
+                                    "event_type":  "RUNNING",
+                                    "details":  "RUNNING",
+                                    "created_at":  "2026-12-29T14:56:33.172+00:00"
+                                },
+                                {
+                                    "id":  14,
+                                    "workflow_id":  "f152cfc7-1a8c-4bdc-a5d8-e2628bbbaea3",
+                                    "event_type":  "VERIFYING",
+                                    "details":  "VERIFYING",
+                                    "created_at":  "2026-12-29T14:56:33.179+00:00"
+                                },
+                                {
+                                    "id":  15,
+                                    "workflow_id":  "f152cfc7-1a8c-4bdc-a5d8-e2628bbbaea3",
+                                    "event_type":  "VERIFICATION",
+                                    "details":  "PASS: SIMULATED fixture outcome (not actual code execution)",
+                                    "created_at":  "2026-12-29T14:56:33.181+00:00"
+                                },
+                                {
+                                    "id":  16,
+                                    "workflow_id":  "f152cfc7-1a8c-4bdc-a5d8-e2628bbbaea3",
+                                    "event_type":  "COMPLETED",
+                                    "details":  "FIXTURE_VALID",
+                                    "created_at":  "2026-12-29T14:56:33.185+00:00"
+                                }
+                            ],
+                  "Count":  16
+              }
+}

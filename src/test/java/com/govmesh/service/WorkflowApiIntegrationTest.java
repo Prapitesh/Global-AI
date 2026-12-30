@@ -95,6 +95,23 @@ class WorkflowApiIntegrationTest {
     }
 
     @Test
+    void evidenceReplayEndpointServesLabeledRealAndSimulatedEvidence(){
+        JsonNode summary=get("/api/evidence/real");
+        assertEquals("RECORDED_REAL_EVIDENCE_REPLAY",summary.path("evidence_type").asText());
+        assertEquals("LOCAL_LIVE_NON_FIXTURE",summary.path("source_mode").asText());
+        assertFalse(summary.path("workflow").path("simulated").asBoolean(true));
+        assertEquals("COMPLETED",summary.path("workflow").path("status").asText());
+        assertEquals(4,summary.path("strategy").path("rows").size());
+        assertTrue(summary.path("six_tasks").path("aggregates").size()>0);
+        assertTrue(summary.path("simulated_proofs").size()>=2);
+        for(JsonNode proof:summary.path("simulated_proofs"))assertTrue(proof.path("simulated").asBoolean());
+        JsonNode raw=get("/api/evidence/real/files/real-evidence-workflow.json");
+        assertEquals("WORKFLOW_RUN_EVIDENCE",raw.path("evidence_type").asText());
+        var missing=rest.getForEntity(url("/api/evidence/real/files/not-listed.json"),JsonNode.class);
+        assertEquals(404,missing.getStatusCode().value());
+    }
+
+    @Test
     void readinessReportsDatabaseAndBoundedQueueState(){
         var response=rest.getForEntity(url("/api/health/ready"),JsonNode.class);
         assertEquals(200,response.getStatusCode().value());
@@ -219,6 +236,48 @@ class WorkflowApiIntegrationTest {
         String trace=get("/api/workflows/"+id+"/trace").toString();
         assertTrue(trace.contains("AGENT_REVIEW_STARTED"));
         assertTrue(trace.contains("SIMULATED_REVIEW"));
+    }
+
+    @Test
+    void plannerAgentRunsBeforeGenerationAndReviewerStillRequiresVerifiedFailure() throws Exception{
+        var accepted=post("/api/workflows",key(),task("FAULT_FIRST planner then reviewer",5000,2,"ANY","PLAN_AND_REVIEW"));
+        assertEquals(202,accepted.getStatusCode().value());
+        String id=accepted.getBody().path("id").asText();
+        JsonNode done=awaitTerminal(id);
+        assertEquals("COMPLETED",done.path("status").asText());
+        assertEquals(2,done.path("attempts").size());
+        assertEquals(2,done.path("agent_calls").size());
+        JsonNode planner=null,reviewer=null;
+        for(JsonNode call:done.path("agent_calls")){
+            if("PLANNER".equals(call.path("role").asText()))planner=call;
+            if("REVIEWER".equals(call.path("role").asText()))reviewer=call;
+        }
+        assertNotNull(planner,"planner call missing");
+        assertNotNull(reviewer,"reviewer call missing");
+        assertEquals("COMPLETED",planner.path("status").asText());
+        assertTrue(planner.path("details").asText().contains("SIMULATED_PLAN"),planner.path("details").asText());
+        assertEquals(80,planner.path("tokens").asInt());
+        assertEquals(380,done.path("budget").path("consumed").asInt());
+        String trace=get("/api/workflows/"+id+"/trace").toString();
+        assertTrue(trace.contains("AGENT_PLAN_STARTED"));
+        assertTrue(trace.contains("AGENT_PLAN"));
+        assertTrue(trace.contains("SIMULATED_PLAN"));
+        assertTrue(trace.contains("AGENT_REVIEW"));
+    }
+
+    @Test
+    void plannerProviderFailureFallsBackToVerifierBackedGeneration() throws Exception{
+        var accepted=post("/api/workflows",key(),task("FIXTURE_PLAN_ERROR planner failure fallback",5000,1,"ANY","PLAN_AND_REVIEW"));
+        assertEquals(202,accepted.getStatusCode().value());
+        String id=accepted.getBody().path("id").asText();
+        JsonNode done=awaitTerminal(id);
+        assertEquals("COMPLETED",done.path("status").asText());
+        assertEquals(1,done.path("attempts").size());
+        assertEquals(1,done.path("agent_calls").size());
+        assertEquals("PLANNER",done.path("agent_calls").get(0).path("role").asText());
+        assertEquals("PROVIDER_ERROR",done.path("agent_calls").get(0).path("status").asText());
+        assertTrue(get("/api/workflows/"+id+"/trace").toString().contains("AGENT_PLAN_ERROR"));
+        assertEquals(0,done.path("budget").path("reserved").asInt());
     }
 
     @Test
@@ -464,6 +523,12 @@ class WorkflowApiIntegrationTest {
         var badBenchmarkType=post("/api/benchmarks/comparisons",null,comparison("NOPE",List.of("ollama","ollama-coder"),1));
         assertEquals(400,badBenchmarkType.getStatusCode().value());
         assertEquals("Unsupported taskType",badBenchmarkType.getBody().path("error").asText());
+
+        Map<String,Object> plannerBenchmark=new java.util.HashMap<>(comparison("JAVA_PALINDROME",List.of("ollama","ollama-coder"),1));
+        plannerBenchmark.put("orchestrationMode","PLAN_AND_REVIEW");
+        var plannerComparison=post("/api/benchmarks/comparisons",null,plannerBenchmark);
+        assertEquals(400,plannerComparison.getStatusCode().value(),String.valueOf(plannerComparison.getBody()));
+        assertTrue(plannerComparison.getBody().path("error").asText().contains("PLAN_AND_REVIEW"),String.valueOf(plannerComparison.getBody()));
 
         var cloudBenchmark=post("/api/benchmarks/comparisons",null,comparison("JAVA_PALINDROME",List.of("ollama","openai"),1));
         assertEquals(400,cloudBenchmark.getStatusCode().value());

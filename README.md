@@ -1,34 +1,45 @@
-# GovMesh AI backend (Spring Boot 3.5.7, Java 21)
+# GovMesh - AI Control Plane (Spring Boot 3.5.7, Java 21)
+
+> **AI code generation is cheap. Trusting it is expensive.**
 
 **Deterministic AI control plane with bounded recovery.** GovMesh routes coding tasks to eligible models, verifies candidates in an isolated Docker runner, and exports auditable evidence (manifest, traces, hashes, diagnostics, verification outcomes).
 
+**Models propose. The verifier decides. Recovery is bounded. Evidence is exportable.**
+
 ## Live public demo (simulated, no token needed)
-- Frontend: https://govmesh-ai-frontend.vercel.app/ — backend UI: https://govmesh-ai-backend.onrender.com/
-- Free Render has no local Ollama or Docker, so the public deployment runs fixture mode. The UI labels runs `SIMULATED DEMO` / `SIMULATED FIXTURES`; it demonstrates routing, queue/state transitions, bounded-recovery control flow, persistence, and evidence export, **not** model quality. Free Render instances may cold-start (~50s).
-- Real non-fixture local evidence (small samples, including a negative recovery result) is in `real-evidence-*.json` below.
+- Frontend: https://govmesh-ai-frontend.vercel.app/ - backend UI: https://govmesh-ai-backend.onrender.com/
+- Free Render has no local Ollama or Docker, so the public deployment runs fixture mode. A prominent banner, run pills, and exported evidence all label runs `SIMULATED FIXTURE`; the live demo exercises routing, queue/state transitions, the 3-agent planner→generator→reviewer flow, budgets, persistence, SSE, and evidence export, **not** model quality. Free Render instances may cold-start (~50s).
+- **Real Proof tab:** the same UI replays checked-in real local runs (Ollama + Docker, `simulated=false`) via `GET /api/evidence/real`, including the real 6-contract baseline/recovery results (negative recovery result kept visible) and raw JSON downloads. Replay is labeled "recorded real local run", separate from the live fixture mode.
 
 ## Why it stands out
-- **Real agentic control plane:** durable queue + policy routing + tool-augmented Docker verification + bounded reviewer recovery + auditable state.
-- **Measured, not claimed:** 4-strategy comparison (fixed A/B, adaptive router, adaptive router + bounded recovery) with JSON evidence exports.
-- **Guardrails by design:** offline/privacy gates, token budgets, timeouts, idempotency, rate limits/auth, isolated `--network none` verifier.
-- **Honest evidence:** simulated fixture vs real provider/verifier vs calibration/profile observations are labeled separately.
+- **Real agentic control plane:** durable queue + deterministic policy router + optional planner agent + generator + tool-augmented Docker verifier + bounded reviewer recovery + auditable state. Every agent has an explicit authority boundary; no model can override the verifier.
+- **Three orchestration modes:** `SINGLE_MODEL`, `REVIEW_ON_FAILURE`, and `PLAN_AND_REVIEW` (bounded planner agent, 256-token cap, prefers a different model from the generator, failure falls back to generation without a plan).
+- **Measured, not claimed:** 4-strategy comparison (fixed A/B, adaptive router, adaptive router + bounded recovery) with JSON evidence exports. The recorded 6-task run showed **no** recovery lift; that result is reported as-is.
+- **Guardrails by design:** offline/privacy gates, token budgets shared across planner/generator/reviewer, timeouts, idempotency, rate limits/auth, one-active-workflow lease queue, isolated `--network none` verifier.
+- **Honest evidence:** simulated fixture vs real provider/verifier vs calibration/profile observations are labeled separately, in the UI, the API, and the JSON exports.
+- **Architecture tab in the UI:** live flow diagram, role/authority matrix, failure handling, and scale/commercial roadmap. Written version: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/SCALE_AND_COMMERCIAL.md](docs/SCALE_AND_COMMERCIAL.md).
 
 ## Evidence (included)
-- `real-evidence-workflow.json` — real non-fixture local run (Ollama + Docker verifier, PASS).
-- `real-evidence-strategy.json` — real 4-strategy comparison (small sample).
-- `real-evidence-6tasks.json` — real 6-contract baseline vs recovery run, 1 repetition per task/model/mode (no recovery lift observed; small sample).
-- `evidence-controlled-recovery.json` — simulated controlled recovery (labeled).
-- `evidence-budget-guard.json` — budget guard negative test (labeled).
-- `evidence-public-demo.json` — tokenless Render/Vercel fixture-demo deployment check (simulated; not model quality).
-- `evidence-postgres-migration.json` — V1–V7 applied on postgres:17.
-- `evidence-environment.json` — environment/model/image provenance.
-- `docs/DEVPOST_SUBMISSION.md` — submission draft.
+- `real-evidence-workflow.json` - real non-fixture local run (Ollama + Docker verifier, PASS).
+- `real-evidence-strategy.json` - real 4-strategy comparison (small sample).
+- `real-evidence-6tasks.json` - real 6-contract baseline vs recovery run, 1 repetition per task/model/mode (no recovery lift observed; small sample).
+- `real-evidence-6tasks-3reps.json` - the same 6-contract run with 3 repetitions per task/model/mode (all runs sequential; if incomplete, treat as partial and keep the 1-rep bundle).
+- `src/main/resources/evidence/` - classpath copies replayed by `GET /api/evidence/real` (real bundles and labeled simulated proofs are served as separate sections).
+- `evidence-controlled-recovery.json` - simulated controlled recovery (labeled).
+- `evidence-budget-guard.json` - budget guard negative test (labeled).
+- `evidence-public-demo.json` - tokenless Render/Vercel fixture-demo deployment check (simulated; not model quality).
+- `evidence-postgres-migration.json` - V1-V7 applied on postgres:17.
+- `evidence-environment.json` - environment/model/image provenance.
+- `docs/ARCHITECTURE.md`, `docs/SCALE_AND_COMMERCIAL.md` - architecture, scale path, and commercial notes (roadmap clearly separated from built).
+- `docs/DEVPOST_SUBMISSION.md` - submission draft.
 
 ## Hackathon control room
 - Start the demo and open the browser dashboard with `.\demo.ps1` (Windows/PowerShell).
 - The dashboard is served directly by Spring Boot at `http://localhost:8090/`; no Node.js build or external UI service is required.
-- Use **Normal pass**, **Bounded recovery**, **Budget guard**, or **Offline routing** presets to show distinct policy outcomes.
-- The recovery selector offers **Single-model retry** (default) or **Reviewer agent on failure**. The reviewer is only called after independent tests fail, must be a different eligible model, and is bounded by the retry cap, deadline, and shared token budget.
+- Use **Normal pass**, **3-agent flow**, **Bounded recovery**, **Budget guard**, or **Offline routing** presets to show distinct policy outcomes.
+- The orchestration selector offers **Single model + verifier** (default), **Planner + generator + reviewer** (`PLAN_AND_REVIEW`), and **Generator + reviewer on failure** (`REVIEW_ON_FAILURE`). The planner runs once before generation (bounded at 256 output tokens, preferred from a different model than the generator, falls back to no plan on error). The reviewer is only called after independent tests fail, must be a different eligible model, and is bounded by the retry cap, deadline, and shared token budget. Both are advisory; the Docker verifier stays the sole pass/fail authority.
+- **Real Proof** tab: recorded real local evidence replayed from checked-in JSON (workflow PASS, 4-strategy table, 6-contract table with Wilson intervals and the negative recovery result, labeled simulated proofs, environment, raw bundle downloads).
+- **Architecture** tab: control-plane flow diagram, agent role/authority cards, guardrail list, and the scale/commercial path. The top banner always states whether the running instance is the simulated fixture demo or live non-fixture mode.
 - The Models view exposes enabled/disabled providers and live profile observations with confidence/cold-start markers (sparse profiles are not reliable rankings).
 - The Benchmarks view compares two local models in either orchestration mode; fixture-mode outcomes and review-agent activity are labeled simulated. Summary includes first-attempt pass, final pass, median/average latency, tokens, reviewer overhead, and inconclusive runs.
 - Use **Run 4-strategy comparison** (`POST /api/benchmarks/comparisons/strategies`) to run fixed model A, fixed model B, adaptive router (router-selected), and adaptive router + bounded recovery on the same contract; export JSON evidence. This is a small controlled comparison, not a general quality leaderboard.
@@ -49,7 +60,7 @@
 - Maven: mvn clean test package.
 ## Structure
 - Design inspirations and scope boundaries: [docs/REFERENCE_DESIGNS.md](docs/REFERENCE_DESIGNS.md).
-- controller: HTTP endpoints and SSE response formatting.
+- controller: HTTP endpoints and SSE response formatting (`WorkflowController`, `BenchmarkController`, `EvidenceController` for read-only real-evidence replay).
 - dto: validated request and typed API responses.
 - service/WorkflowService: submission, validation, scheduling and API-facing orchestration.
 - service/WorkflowExecutionService: calls providers and verifier outside database transactions.
@@ -73,12 +84,13 @@ An internal security self-assessment and code hardening are documented in [docs/
 Cloud calls default OFF (ENABLE_CLOUD_MODELS=false); local model IDs default to ollama (llama3.2:3b) and ollama-coder (qwen2.5:7b), matching the model tags available on the development machine. Override `OLLAMA_MODEL` and `OLLAMA_CODER_MODEL` when your installed tags differ. One worker runs at a time and releases models after each generation to limit memory. Docker Desktop must be running and eclipse-temurin:21-jdk must exist locally for live verification. No host execution fallback; failure is explicitly recorded. To disable isolated execution set ENABLE_DOCKER_VERIFY=false. The verifier tests a fixed Java contract and does not prove adversarial safety or general correctness. Never expose publicly without the independent security review listed under Remaining scope.
 The updated Postman file has 69 request items: 46 original functional requests, a completed-workflow high-cursor SSE replay check (top-level so it runs after the normal workflow in both newman and Postman's folder-first Collection Runner), 7 security hardening checks and 15 validation/edge-case checks. Polling requests repeat until terminal, so executed request/assertion totals vary between runs; the regression passes with 0 failures in both newman and the Postman Collection Runner GUI. On the live server use `smoke-local.ps1` rather than the simulated regression suite. Use `evaluate-local.ps1` for the repeatable six-contract comparison; fixture results are rejected, and an evaluation file is not proof of quality unless it contains definitive live verifier outcomes.
 
-## Bounded reviewer recovery (V4)
-- New API requests may set `orchestrationMode` to `SINGLE_MODEL` (backward-compatible default) or `REVIEW_ON_FAILURE`.
+## Bounded agent orchestration (V4 + planner)
+- New API requests may set `orchestrationMode` to `SINGLE_MODEL` (backward-compatible default), `REVIEW_ON_FAILURE`, or `PLAN_AND_REVIEW`. Benchmark comparisons accept only `SINGLE_MODEL` and `REVIEW_ON_FAILURE` so comparisons stay fixed-baseline.
+- `PLAN_AND_REVIEW` runs one bounded planner call before generation (256 output tokens, shared budget/deadline, prefers a different eligible model than the generator). The plan is advisory guidance appended to the generator prompt; a planner error records `AGENT_PLAN_ERROR` and generation proceeds without a plan. Planner calls are persisted as `workflow_agent_calls` with role `PLANNER` and appear in traces (`AGENT_PLAN_STARTED`, `AGENT_PLAN`).
 - In reviewer mode, the workflow may call a distinct eligible model once after a failed independent verification, only when another code-generation attempt remains. Offline mode still excludes cloud models. A reviewer error falls back to the verifier's evidence and charges the reserved budget conservatively.
 - Reviewer invocations have their own `workflow_agent_calls` rows and appear in workflow status, event traces, JSON evidence exports, and benchmark overhead totals. They are not counted as code-generation attempts or verification results.
 - Benchmark summaries distinguish runs with reviewer calls, first-attempt failures, reviewer-assisted final passes, and reviewer-assisted final failures. This is observational evidence, not proof the reviewer caused a recovery.
-- Demo review responses are fixtures and explicitly marked simulated. This is bounded multi-agent recovery on failure, not a general multi-agent planner or proof of quality gains.
+- Demo planner/reviewer responses are fixtures and explicitly marked simulated. This is bounded multi-agent orchestration with explicit authority boundaries, not an open-ended autonomous planner or proof of quality gains.
 
 ## Extended MVP (V2)
 - Flyway V2 adds a durable queue mutex, workflow ownership/lease, benchmark linkage and indexed event cursors. Existing workflow history is retained. Stop all V1 processes before upgrading; never run V1 against the upgraded database.
@@ -126,7 +138,7 @@ java -jar target/global-ai-0.1.0.jar --spring.profiles.active=live,production
 Production requires authentication at startup. `GOVMESH_API_TOKEN` remains a single-admin compatibility option; `GOVMESH_API_CREDENTIALS` supports named `VIEWER`, `OPERATOR`, and `ADMIN` credentials. Requests over 16 KiB and chunked POST bodies are rejected. SSE and queue capacity are bounded. For public deployment terminate TLS at a trusted reverse proxy, keep backend private, use managed identity/secret rotation, distributed gateway rate limits, centralized audit/retention, least-privileged database and sandbox credentials, and perform independent security/load testing. Do not expose the non-fixture demo or a production backend publicly without authentication; the only supported unauthenticated public mode is the fixture-only `render-demo` overlay described below. Named credentials provide shared-single-tenant owner scoping, not full multi-tenant isolation; this MVP is not certified production-ready.
 
 ### Public Render demo
-The included `Dockerfile` and `render.yaml` deploy `live,production,render-demo`: PostgreSQL persistence, HSTS, and the origin allowlist remain enabled, while the `render-demo` profile enables simulated fixture generation/verification because free Render instances do not provide local Ollama or Docker. The public demo is intentionally **tokenless in fixture-only mode** (`govmesh.public-demo=true` together with `govmesh.fixture=true`, `govmesh.allow-unauthenticated-remote=true`, and `govmesh.require-auth=false`); startup fails closed unless all of those hold, and the public service must not carry real provider keys or Docker access. Public demo rate limits are 180 general / 30 mutation requests per minute per client IP, with the same 16 KiB body caps and origin guard. Workflow responses and the UI label these runs `SIMULATED DEMO`; real non-fixture runs require the `live` profile with local Ollama and Docker and bearer-token auth. Any token left in the Render environment is ignored while public fixture-demo mode is active; rotate it if it was previously shared. The Vercel frontend proxies `/api` to the Render service; the production profile allowlists `https://govmesh-ai-frontend.vercel.app` and `https://govmesh-ai-backend.onrender.com` by default (override with `GOVMESH_ALLOWED_ORIGINS`).
+The included `Dockerfile` and `render.yaml` deploy `live,production,render-demo`: PostgreSQL persistence, HSTS, and the origin allowlist remain enabled, while the `render-demo` profile enables simulated fixture generation/verification because free Render instances do not provide local Ollama or Docker. The public demo is intentionally **tokenless in fixture-only mode** (`govmesh.public-demo=true` together with `govmesh.fixture=true`, `govmesh.allow-unauthenticated-remote=true`, and `govmesh.require-auth=false`); startup fails closed unless all of those hold, and the public service must not carry real provider keys or Docker access. Public demo rate limits are 180 general / 30 mutation requests per minute per client IP, with the same 16 KiB body caps and origin guard. Workflow responses and the UI banner/pill label these runs `SIMULATED FIXTURE`; real non-fixture runs require the `live` profile with local Ollama and Docker and bearer-token auth. Any token left in the Render environment is ignored while public fixture-demo mode is active; rotate it if it was previously shared. The Vercel frontend proxies `/api` to the Render service; the production profile allowlists `https://govmesh-ai-frontend.vercel.app` and `https://govmesh-ai-backend.onrender.com` by default (override with `GOVMESH_ALLOWED_ORIGINS`).
 
 ### Security hardening
 - Every response carries security headers (CSP denies by default and allows only same-origin scripts/styles/API connections, frame denial, `nosniff`, no-referrer, no-store, CORP/COOP, disabled browser features); the production profile adds HSTS.
